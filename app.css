@@ -149,8 +149,8 @@ tr.rowS td{background:color-mix(in srgb,var(--acc) 12%,transparent)}.cd .qv{disp
 @media(max-width:760px){.lside{align-items:center;text-align:center;gap:12px}.lside .big{width:170px;height:auto;padding:8px}.lside h1{font-size:26px}.lside p{display:none}.lside svg.arc{display:none}}
 
 /* home: navy band with the greeting, boxes that overlap it, round app buttons (the design Xareed chose) */
-#app:has(.band) .top{background:#13315c;color:#fff;border-color:transparent;box-shadow:none}#app:has(.band) .top .nm{color:#fff}#app:has(.band) .top small{color:#d6deec}
-#app:has(.band) .top button{background:rgba(255,255,255,.13);color:#fff}#app:has(.band) .top button:focus-visible{outline-color:#fff}
+#app:has(.band,.mb) .top{background:#13315c;color:#fff;border-color:transparent;box-shadow:none}#app:has(.band,.mb) .top .nm{color:#fff}#app:has(.band,.mb) .top small{color:#d6deec}
+#app:has(.band,.mb) .top button{background:rgba(255,255,255,.13);color:#fff}#app:has(.band,.mb) .top button:focus-visible{outline-color:#fff}
 #app:has(.band){background:light-dark(#f2ead6,transparent);min-height:100vh}
 .band{position:relative;overflow:hidden;margin:-24px calc(50% - 50vw) 0;padding:18px calc(50vw - 50%) 124px;background:#13315c;color:#fff}
 .band>*{position:relative}.band h1{font-size:clamp(26px,3.4vw,40px)}.band p{margin:8px 0 0;color:#f0c766;font-weight:600}
@@ -190,6 +190,32 @@ button.box:focus-visible,.ring:focus-visible,.tile:focus-visible,.ht2:focus-visi
 .mos,.sq{gap:12px}.mos{margin-bottom:12px}.box{border-radius:20px;padding:16px}.sq .box{min-height:118px}.sq .box>small{font-size:14px}.rg{gap:16px}.ring{width:124px;height:124px}.ring>span{width:96px;height:96px;padding:4px}.ring b{font-size:26px}.ring small{font-size:13px;line-height:1.2}
 .apps{padding:18px 6px;gap:16px 0;margin-bottom:12px}.tile{flex-basis:33.33%;font-size:14px}.tile .ic{width:60px;height:60px;margin-bottom:6px}.tile .ic svg{width:27px;height:27px}.hg{gap:12px}}
 @media(prefers-reduced-motion:reduce){button.box,.tile .ic{transition:none}}
+
+/* inside pages: navy top bar everywhere; the Actions / View pages also get a band with the module's name */
+.mb{display:none}main:has(.hub,.hubc)>.mb{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;margin:-24px calc(50% - 50vw) 0;padding:14px calc(50vw - 50%) 62px;background:#13315c;color:#fff}
+.mb>*{position:relative}.mb .wm{position:absolute;right:max(1vw,calc(50vw - 620px));top:-40px;width:250px;opacity:.1}
+.mb b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1}.mb small{display:block;color:#f0c766;font-size:15px;font-weight:600;margin-top:4px}
+.mi{display:grid;place-items:center;flex:none;width:60px;height:60px;border-radius:50%;background:#d9a62e;color:#10294d}.mi svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main:has(.hub,.hubc)>.mb+*{position:relative;z-index:6;margin-top:-40px}
+.subnav{border-radius:16px;padding:6px;box-shadow:0 12px 26px -16px rgba(19,49,92,.5)}.subnav>button,.subnav .dd summary{border-radius:11px}
+.subnav>button.on,.subnav .dd summary.on{background:light-dark(#13315c,#2a5d96);color:#fff}.subnav>button.on::after,.subnav .dd summary.on::after{display:none}
+.hub{gap:20px;align-items:start}.hubc{max-width:none!important}
+.hub>.card,.hubc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:10px;align-content:start;padding:0 18px 18px;border:0;border-radius:24px;overflow:hidden;box-shadow:0 12px 26px -16px rgba(19,49,92,.5)}
+.hubc{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}.hub>.card>:not(.pill),.hubc>:not(.pill){grid-column:1/-1}
+.hub>.card>h2:first-child,.hubc>h2:first-child,.hubc>.row:first-child{margin:0 -18px 8px!important;padding:16px 22px;background:#1e7a46;color:#fff;font-size:20px}
+.hub>.card:first-child:not(:only-child)>h2:first-child{background:#d9a62e;color:#10294d}
+.hubc>h2 .mute,.hubc>.row h2 .mute{color:inherit;opacity:.8}.hubc>.row h2{color:#fff}
+.pill{display:flex;align-items:center;gap:13px;margin:0;padding:9px 12px;min-height:62px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-size:16px;font-weight:600;line-height:1.25;text-align:start;transition:transform .15s,border-color .15s}
+.pill:hover{background:var(--soft);border-color:var(--gold);transform:translateY(-2px)}.pill:focus-visible{outline:3px solid var(--brand2)}
+.pi{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#13315c;color:#fff}.pi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pill:nth-of-type(4n+2) .pi{background:#1e7a46}.pill:nth-of-type(4n+3) .pi{background:#2a5d96}.pill:nth-of-type(4n) .pi{background:#d9a62e;color:#10294d}
+.pt{flex:1}.pc{flex:none;width:15px;height:15px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hub .kpis{margin:6px 0 0}.hub .kpi{border:0;background:var(--soft)}
+table.grid thead th{background:#13315c;color:#fff;border-color:#2a4a78}table.grid thead .sortb,table.grid thead .mute{color:inherit}
+@media(max-width:600px){main:has(.hub,.hubc)>.mb{gap:12px;padding-top:8px;padding-bottom:56px}.mi{width:48px;height:48px}.mi svg{width:25px;height:25px}.hub>.card,.hubc{padding:0 12px 12px;border-radius:20px}.hub>.card>h2:first-child,.hubc>h2:first-child,.hubc>.row:first-child{margin:0 -12px 4px!important;padding:13px 16px}.pill{min-height:56px}}
+@media(prefers-reduced-motion:reduce){.pill{transition:none}}
+
+@media(max-width:600px){#app:has(.mb) .top [data-act=myPw]{display:none}#app:has(.mb) .top [data-go=home]{font-size:0;padding:0 11px}#app:has(.mb) .top .ico{width:20px;height:20px;margin:0}}
 
 /* sign-in */
 .lside .sal{margin:0;color:#f0c766;font-weight:700;opacity:1;font-size:18px}.lside h1{font-size:clamp(32px,4vw,46px);max-width:13em}.lside .wel{font-size:18px;opacity:.92}
