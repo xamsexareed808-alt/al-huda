@@ -19,7 +19,7 @@ const API = (() => {
   const NET = 'Internetka ma shaqaynayo. Hubi, kadibna isku day mar kale.';
   async function http(path, opt = {}) {
     let r;
-    try { r = await fetch(url + path, { ...opt, headers: { apikey: key, ...(opt.headers || {}) }, cache: 'no-store' }); }
+    try { r = await fetch(url + path, { signal: path.startsWith('/auth/') ? AbortSignal.timeout(20000) : undefined, ...opt, headers: { apikey: key, ...(opt.headers || {}) }, cache: 'no-store' }); }
     catch (e) { throw new ApiError(0, NET); }
     if (opt.raw && r.ok) return r;
     const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { /* not JSON */ }

@@ -190,3 +190,14 @@ button.hk{cursor:pointer}button.hk:hover,.tile:hover{border-color:var(--brand2)}
 .kpi.hk{border-top:5px solid var(--c)}.hk:nth-child(1){--c:var(--gold)}.hk:nth-child(2){--c:light-dark(#2a5d96,#5b93d1)}.hk:nth-child(3){--c:#1e7a46}.hk:nth-child(4){--c:light-dark(#13315c,#a7b3c8)}
 .tile .ic{background:#13315c}.tile:nth-child(4n+2) .ic{background:#2a5d96}.tile:nth-child(4n+3) .ic{background:#1e7a46}.tile:nth-child(4n) .ic{background:var(--gold)}.tile:nth-child(4n) .ic svg{stroke:#10294d}
 :root[data-theme=dark] .tile .ic{border:1px solid #ffffff26}
+
+/* sign-in */
+.lside .sal{margin:0;color:#f0c766;font-weight:700;opacity:1;font-size:18px}.lside h1{font-size:clamp(32px,4vw,46px);max-width:13em}.lside .wel{font-size:18px;opacity:.92}
+.lside .big{width:min(230px,60%)}.lside>*{position:relative}.lside svg.arc{position:absolute;opacity:.1}
+.lside blockquote{margin:6px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.25);max-width:32em;color:#d6deec}
+.lside blockquote span{display:block;font-size:26px;line-height:1.7;color:#fff;text-align:left}.lside cite{display:block;font-style:normal;font-size:14px;color:#f0c766;margin-top:4px}
+#lerr:not(:empty){padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--bad) 10%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 40%,transparent)}
+#lerr ul{margin:8px 0 0;padding-left:18px;font-weight:400;color:var(--ink);font-size:14.5px}#lerr li{margin:4px 0}
+#lerr.on{animation:shk .35s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}@media(prefers-reduced-motion:reduce){#lerr.on{animation:none}}
+#newv{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:12px;width:min(520px,calc(100vw - 24px));padding:12px 14px;border-radius:14px;background:#13315c;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.3)}#newv span{flex:1}
+@media(max-width:760px){.lside{padding:24px 20px}.lside .big{width:120px}.lside .sal{font-size:16px}.lside h1{font-size:25px}.lside .wel{display:block;font-size:15.5px}.lside blockquote{display:none}}

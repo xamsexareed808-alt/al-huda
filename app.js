@@ -69,7 +69,7 @@ const sync=()=>syncing=(syncing||Promise.resolve()).catch(()=>{}).then(async()=>
   const at=EPOCH,r=await API.rpc('pull',{p_since:SEQ,p_acl:ACL});if(at!==EPOCH||r.same)return false;
   if(r.full){for(const c of COLS)D[c]=[];for(const k in VER)delete VER[k];CFG={...DEF}}
   apply(r.docs,r.gone);SEQ=r.seq;ACL=r.acl;ME=r.me;BACKUP=r.backupAt||null;LOADED=true;LOADNOTE='';return true});
-let EPOCH=0;
+let EPOCH=0,SETUPUSED=false,TRIES=0;
 async function loadUsers(){USERS=ME.role==='maamule'?await API.rpc('accounts_list'):[{name:ME.name,u:ME.u,role:ME.role}]}
 async function initStore(){
   if(SETUP)history.replaceState(null,'',location.pathname);
@@ -77,17 +77,18 @@ async function initStore(){
   try{await sync();await loadUsers();render();poll()}catch(e){fail(e)}
 }
 function fail(e){if(e?.status===401){leave(e.message==='no_account'?'Akoonkani ma shaqaynayo. La xiriir maamulaha.':'');return}
-  if(!ME){LOADNOTE=errMsg(e);render();clearTimeout(POLL);POLL=setTimeout(initStore,15000)}}
+  if(!ME){LOADNOTE=errMsg(e);if($('#l_u')?.value||$('#l_p')?.value)$('#lerr').textContent=LOADNOTE;else render();clearTimeout(POLL);POLL=setTimeout(initStore,15000)}}
 // Fetch other people's changes: every 20 seconds for staff, every minute for parents, only while the page is visible.
 function poll(){clearTimeout(POLL);if(!ME)return;POLL=setTimeout(async()=>{if(document.visibilityState==='visible'){try{if(await sync())render()}catch(e){fail(e)}}if(ME)poll()},ME.role==='waalid'?60000:20000)}
 document.addEventListener('visibilitychange',()=>{if(ME&&document.visibilityState==='visible')sync().then(x=>{if(x)render();poll()}).catch(fail)});
 function leave(note){EPOCH++;clearTimeout(POLL);API.signOut();ME=null;wipe();for(const k of Object.keys(FURL)){if(FURL[k])URL.revokeObjectURL(FURL[k]);delete FURL[k]}closeModal();LOADNOTE=note||'';if(location.hash)location.hash='';render();
   /* drop half-filled forms and filters of the previous person */ setTimeout(()=>location.reload(),note?4000:0)}
 async function enter(u,p){
-  if(SETUP&&$('#l_name')){const name=$('#l_name').value.trim();if(!name)throw 'Geli magacaaga.';if(!/[a-z]/.test(u))throw 'Magaca isticmaalaha waa inuu xaraf ku jiro.';if(p.length<8)throw 'Furuhu waa inuu ahaadaa ugu yaraan 8 xaraf.';
-    try{await API.setup({code:SETUP,username:u,name,password:p})}catch(e){throw e.message||'Akoonka lama samayn karin.'}}
+  if(SETUP&&!SETUPUSED&&$('#l_name')){const name=$('#l_name').value.trim();if(!name)throw 'Geli magacaaga.';if(!/[a-z]/.test(u))throw 'Magaca isticmaalaha waa inuu xaraf ku jiro.';if(p.length<8)throw 'Furuhu waa inuu ahaadaa ugu yaraan 8 xaraf.';
+    try{await API.setup({code:SETUP,username:u,name,password:p})}catch(e){if(e.status===403){SETUPUSED=true;render();throw 'Link-gan hore ayaa loo isticmaalay. Hadda ku gal magacaaga iyo furahaaga.'}throw e.message||'Akoonka lama samayn karin.'}}
   const w=/^[+\d\s()-]+$/.test(u)?waNum(u):u;
-  try{await API.signIn(w,p,!!$('#l_keep')?.checked)}catch(e){throw e.status===400?'Magaca ama furaha waa khalad.':e.status===429?'Isku dayo badan. Sug dhowr daqiiqo.':errMsg(e)}
+  const keep=!!$('#l_keep')?.checked;
+  try{try{await API.signIn(w,p,keep)}catch(e){/* a space copied along with the password */ if(e.status!==400||p===p.trim()||!p.trim())throw e;await API.signIn(w,p.trim(),keep)}}catch(e){throw e.status===400?'WRONG':e.status===429?'Isku dayo badan. Sug dhowr daqiiqo.':errMsg(e)}
   LOADNOTE='';try{await sync();await loadUsers()}catch(e){API.signOut();ME=null;throw e.message==='no_account'?'Akoonkani ma shaqaynayo. La xiriir maamulaha.':errMsg(e)}
   if(SETUP)location.reload();render();poll()}
 /* Writes wait for each other, and carry the version they were based on, so nobody's work is overwritten unseen. */
@@ -1321,15 +1322,16 @@ DV2.data=()=>dataView();
 
 /* ---------- login ---------- */
 function loginView(){
-  const first=!!SETUP;
+  const first=!!SETUP&&!SETUPUSED;
   return `<div class="login"><div class="lside"><img class="big" src="logo.png" width="640" height="641" alt="Madarasada Al-Huda ee Xifdinta Qur\u2019aanka Kariimka">
-  <h1>${esc(CFG.school)}</h1><p>Nidaamka maamulka dugsiga: diiwaangalinta ardayda, qaansheegyada, lacag-bixinta, xaadiriska, imtixaannada, shaqaalaha iyo warbixinnada.</p>
+  <p class="sal">Assalaamu calaykum</p><h1>Ku soo dhowow ${esc(CFG.school)}</h1><p class="wel">Halkan waxaa ku kulma ardayda, waalidiinta iyo macallimiinta, si ilmo kasta loogu garab istaago xifdinta Qur\u2019aanka Kariimka.</p>
+  <blockquote><span lang="ar" dir="rtl">خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ</span>Waxaa idiinku khayr badan qofka Qur\u2019aanka barta oo dadka bara.<cite>Xadiis · Saxiix al-Bukhaari</cite></blockquote>
   <svg class="arc" viewBox="0 0 100 100" aria-hidden="true">${EMB}</svg></div>
-  <div class="lform"><form id="lf"><h1>${first?'Samee akoonka maamulaha':'Gal nidaamka'}</h1>
+  <div class="lform"><form id="lf"><h1>${first?'Samee akoonka maamulaha':'Soo dhowow'}</h1>${first||API.signedIn()&&!LOADNOTE?'':'<p class="mute" style="margin:-6px 0 4px">Geli magacaaga iyo furahaaga si aad u gasho.</p>'}
   ${API.signedIn()&&!LOADNOTE?'<p class="mute">Xogta waa la soo rarayaa…</p>':`${first?'<p class="mute sm" style="margin:0">Akoonkani waa kan maamulaha: wax walba wuu arki karaa. Furahaaga cid ha siin.</p><div><label for="l_name">Magacaaga</label><input id="l_name" autocomplete="name"></div>':''}
   <div><label for="l_u">Magaca isticmaalaha${first?'':' ama taleefanka (waalid)'}</label><input id="l_u" autocomplete="username" autocapitalize="off"></div>
   <div><label for="l_p">Furaha sirta ah</label><div class="pw"><input id="l_p" type="password" autocomplete="${first?'new-password':'current-password'}"><button type="button" class="btn" data-act="showPw" aria-label="Muuji furaha">👁</button></div></div>
-  <div class="err" id="lerr">${esc(LOADNOTE)}</div><button class="btn p" style="justify-content:center">${first?'Samee oo gal':'Gal'}</button>
+  <div class="err" id="lerr" role="alert">${esc(LOADNOTE)}</div><button class="btn p" style="justify-content:center">${first?'Samee oo gal':'Gal'}</button>
   ${first?'':'<label class="sm" style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" class="cb" id="l_keep"> I xasuuso qalabkan (ha dooran haddii qalabka la wadaago)</label><p class="mute sm" style="margin:0">Furaha ma illowday? La xiriir maamulaha dugsiga.</p>'}`}</form></div></div>`}
 
 function portal(){const k=kids(ME.pid).filter(s=>s.status!=='ka baxay');const m=thisMonth();
@@ -1702,9 +1704,13 @@ const busF=()=>[{k:'name',l:'Magaca baska',req:1},{k:'plate',l:'Taarikada'},{k:'
 const svcF=()=>[{k:'name',l:'Magaca adeegga',req:1},{k:'price',l:'Qiimaha',t:'number',req:1},{k:'cat',l:'Nooca (category)',t:'select',o:D.svcCats.slice().sort(byName).map(c=>[c.id,c.name]),blank:'Nooc la’aan'},{k:'status',l:'Xaalad',t:'select',o:[['on','Firfircoon'],['off','Xidhan']]},{k:'note',l:'Faahfaahin',w:1}];
 
 document.addEventListener('submit',async e=>{e.preventDefault();
-  if(e.target.id==='lf'){const u=($('#l_u')?.value||'').trim().toLowerCase(),p=$('#l_p')?.value||'';const er=$('#lerr');
+  if(e.target.id==='lf'){const u=($('#l_u')?.value||'').trim().replace(/\s+/g,' ').toLowerCase(),p=$('#l_p')?.value||'';const er=$('#lerr');
     if(!u||!p){er.textContent='Geli magaca iyo furaha.';return}
-    const bt=e.target.querySelector('.btn.p');bt.disabled=true;try{await enter(u,p)}catch(x){const y=$('#lerr');if(y)y.textContent=typeof x==='string'?x:'Khalad ayaa dhacay.';bt.disabled=false}return}
+const bt=e.target.querySelector('.btn.p'),lb=bt.textContent;bt.disabled=true;bt.textContent='Waa la hubinayaa…';er.textContent='';er.classList.remove('on');
+    try{await enter(u,p);TRIES=0}catch(x){const y=$('#lerr'),q=$('#l_p');if(!y)return;const wrong=x==='WRONG';if(wrong)TRIES++;
+      y.textContent=wrong?'Magaca ama furaha waa khalad. Mar kale isku day.':typeof x==='string'?x:'Khalad ayaa dhacay. Mar kale isku day.';
+      if(wrong&&TRIES>1)y.insertAdjacentHTML('beforeend','<ul><li>Magacu waa magaca isticmaalaha ee laguu sameeyay, ma aha magacaaga oo buuxa. Waalidku wuxuu geliyaa taleefankiisa.</li><li>Riix 👁 si aad u aragto furaha aad qorayso.</li><li>Haddii aad furaha illowday, maamulaha ayaa kuu samayn kara mid cusub.</li></ul>');
+      void y.offsetWidth;y.classList.add('on');const c=$('#lf .btn.p');if(c){c.disabled=false;if(c===bt)c.textContent=lb}if(q&&wrong){q.focus();q.select()}}return}
   if(e.target.id==='sf'&&MODAL?.stu){await stuSubmit();return}
   if(e.target.id==='mf'&&MODAL?.fields){const v={};for(const f of MODAL.fields){v[f.k]=($('#f_'+f.k)?.value??'').trim();if(f.req&&v[f.k]===''){$('#ferr').textContent='Buuxi: '+f.l;return}}
     const btn=e.target.querySelector('.btn.p');btn.disabled=true;
@@ -1749,6 +1755,12 @@ const debRender=debounce(render,150);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal.on'))closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='scanIn'){e.preventDefault();const v=e.target.value;e.target.value='';scanDo(v).then(()=>{const i=$('#scanIn');i&&i.focus()})}});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+/* A page left open picks up a new version by itself: at once on an untouched sign-in page, otherwise with a button, so no unsaved work is lost. */
+const VNOW=document.querySelector('script[src*="app.js"]')?.src.split('v=')[1]||'';
+async function newer(){try{const v=((await(await fetch(location.pathname,{cache:'no-store'})).text()).match(/app\.js\?v=(\w+)/)||[])[1];if(!v||v===VNOW||$('#newv'))return;
+  if(!ME&&!SETUP&&!$('#l_u')?.value&&!$('#l_p')?.value&&sessionStorage.getItem('alhuda:v')!==v){sessionStorage.setItem('alhuda:v',v);location.reload();return}
+  document.body.insertAdjacentHTML('beforeend','<div id="newv" role="status"><span>Bogga waa la cusboonaysiiyay. Marka hore kaydi shaqadaada.</span><button class="btn p" id="newvb">Cusboonaysii</button></div>');$('#newvb').onclick=()=>location.reload()}catch(e){}}
+setTimeout(newer,3000);setInterval(()=>{if(document.visibilityState==='visible')newer()},600000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')newer()});
 addEventListener('hashchange',()=>{S.bv='list';S.mv='hub';S.sv='hub';S.mcl='';S.yv='hub';S.acct='';S.hv='hub';S.wv='hub';S.fv='hub';S.fq='';S.examId='';S.ev='hub';S.dv='hub';S.qv='hub';S.xv='hub';S.djv='hub';S.ppid='';render()});
 render();initStore();
 }
