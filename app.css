@@ -413,3 +413,8 @@ main:not(.por)>.hd::before{filter:brightness(0) invert(1)}
 .kmr{display:flex;margin:12px auto 0}.kmr[hidden]{display:none}
 @media(max-width:600px){.kh b{font-size:26px}.kt tfoot tr{display:flex;flex-wrap:wrap;gap:4px 18px;padding:10px 0}.kt tfoot th{padding:0;border:0;background:none}.kt tfoot th:empty{display:none}.kt tfoot th[data-l]::before{content:attr(data-l) ": ";font-weight:500;color:var(--mute)}.kt td.n{text-align:start}}
 @media(prefers-reduced-motion:reduce){.kpi[data-act]{transition:none}.kpi[data-act]:hover{transform:none}}
+/* attendance card: recitation columns beside the attendance ones */
+.rcards{grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr))}.rc table.grid td.q{background:light-dark(#eef4ee,#1b3327)}.rc table.grid th.q{background:#1e7a46}.rc table.grid :is(th,td){padding-inline:7px}
+@media(max-width:600px){.rc table.grid thead th.n{writing-mode:vertical-rl;transform:rotate(180deg);text-align:start;padding:8px 2px;width:1px;border:0}.rc table.grid td.n{padding-inline:3px;text-align:center}}
+.rc{container-type:inline-size}
+@container (min-width:400px) and (max-width:600px){.rc table.grid :is(th,td){padding-inline:5px;font-size:14px}.rc table.grid thead th{font-size:12.5px;letter-spacing:-.01em}}
