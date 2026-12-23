@@ -149,8 +149,8 @@ tr.rowS td{background:color-mix(in srgb,var(--acc) 12%,transparent)}.cd .qv{disp
 @media(max-width:760px){.lside{align-items:center;text-align:center;gap:12px}.lside .big{width:170px;height:auto;padding:8px}.lside h1{font-size:26px}.lside p{display:none}.lside svg.arc{display:none}}
 
 /* home: navy band with the greeting, boxes that overlap it, round app buttons (the design Xareed chose) */
-#app:has(.band,.mb) .top{background:#13315c;color:#fff;border-color:transparent;box-shadow:none}#app:has(.band,.mb) .top .nm{color:#fff}#app:has(.band,.mb) .top small{color:#d6deec}
-#app:has(.band,.mb) .top button{background:rgba(255,255,255,.13);color:#fff}#app:has(.band,.mb) .top button:focus-visible{outline-color:#fff}
+#app .top.nv{background:#13315c;color:#fff;border-color:transparent;box-shadow:none}#app .top.nv .nm{color:#fff}#app .top.nv small{color:#d6deec}
+#app .top.nv button{background:rgba(255,255,255,.13);color:#fff}#app .top.nv button:focus-visible{outline-color:#fff}
 #app:has(.band){background:light-dark(#f2ead6,transparent);min-height:100vh}
 .band{position:relative;overflow:hidden;margin:-24px calc(50% - 50vw) 0;padding:18px calc(50vw - 50%) 124px;background:#13315c;color:#fff}
 .band>*{position:relative}.band h1{font-size:clamp(26px,3.4vw,40px)}.band p{margin:8px 0 0;color:#f0c766;font-weight:600}
@@ -215,7 +215,18 @@ table.grid thead th{background:#13315c;color:#fff;border-color:#2a4a78}table.gri
 @media(max-width:600px){main:has(.hub,.hubc)>.mb{gap:12px;padding-top:8px;padding-bottom:56px}.mi{width:48px;height:48px}.mi svg{width:25px;height:25px}.hub>.card,.hubc{padding:0 12px 12px;border-radius:20px}.hub>.card>h2:first-child,.hubc>h2:first-child,.hubc>.row:first-child{margin:0 -12px 4px!important;padding:13px 16px}.pill{min-height:56px}}
 @media(prefers-reduced-motion:reduce){.pill{transition:none}}
 
-@media(max-width:600px){#app:has(.mb) .top [data-act=myPw]{display:none}#app:has(.mb) .top [data-go=home]{font-size:0;padding:0 11px}#app:has(.mb) .top .ico{width:20px;height:20px;margin:0}}
+/* top bar: home button and the person's menu */
+.top{z-index:12}.cap{text-transform:capitalize}
+#app .top .hb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:none;border:1px solid rgba(255,255,255,.4)}#app .top .hb:hover{background:rgba(255,255,255,.12)}.hb .ico{width:17px;height:17px;margin:0}
+.ume{position:relative;flex:none}.ume summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:3px 14px 3px 4px;border:0;border-radius:26px;background:rgba(255,255,255,.12);color:#fff;font-weight:400}
+.ume summary:hover,.ume[open] summary{background:rgba(255,255,255,.2)}.ume summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.av{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#d9a62e;color:#10294d;font-weight:800;font-size:15px;letter-spacing:.02em}
+.un{line-height:1.2;max-width:210px}.un b{display:block;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#app .top .un small{color:#f0c766;font-size:13px;font-weight:600;opacity:1}
+.umn{border:1px solid var(--line);position:absolute;right:0;top:100%;z-index:20;width:250px;margin-top:6px;padding:8px;border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 18px 40px -10px rgba(10,25,50,.45)}.umn::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
+.umh{padding:10px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:6px;overflow-wrap:anywhere}.umh b{display:block}#app .top .umh small{color:var(--mute);font-size:14px}
+#app .top .umn button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border-radius:10px;background:none;color:var(--ink);font-size:16px;font-weight:600;text-align:start}#app .top .umn button:hover{background:var(--soft)}#app .top .umn button:focus-visible{outline-color:var(--brand2)}
+#app .top .umn .out{color:var(--bad)}.umn svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){.un,.ume .chev{display:none}.ume summary{padding:4px;min-height:0}#app .top .hb{padding:0;width:44px;justify-content:center}.hb span{display:none}.hb .ico{width:20px;height:20px}}
 
 /* sign-in */
 .lside .sal{margin:0;color:#f0c766;font-weight:700;opacity:1;font-size:18px}.lside h1{font-size:clamp(32px,4vw,46px);max-width:13em}.lside .wel{font-size:18px;opacity:.92}
