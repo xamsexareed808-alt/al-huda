@@ -404,7 +404,9 @@ let REP=null;
 const rep=(name,head,rows)=>{REP={name,rows:[head,...rows]};return `<span class="tb"><button class="btn s" data-act="repCopy">Copy</button><button class="btn s" data-act="repCsv">CSV / Excel</button></span>`};
 const f2=v=>num(v).toFixed(2);
 const stTxt=i=>{const b=balOf(i);return b<=0?'La bixiyay':b<num(i.total)?'Qayb':'Aan la bixin'};
-const remMsg=(who,lines,tot)=>`Asc ${who}, ${CFG.school}: ${tpl('debt',{waalid:who})}\n${lines.join('\n')}\nWadarta: ${CFG.cur||'$'}${f2(tot)}\nFadlan bixi. Mahadsanid.`;
+/* Every message to a parent ends with the school's name. */
+const signed=t=>`${t}\nMahadsanid.\n${CFG.school}`;
+const remMsg=(who,lines,tot)=>`Asc ${who}, ${tpl('debt',{waalid:who})}\n${lines.join('\n')}\nWadarta: ${CFG.cur||'$'}${f2(tot)}\nFadlan bixi. Mahadsanid.\n${CFG.school}`;
 const remHref=(phone,msg)=>{const w=waNum(phone);return w?`https://wa.me/${w}?text=${encodeURIComponent(msg)}`:''};
 const remStu=s=>{const inv=D.invoices.filter(i=>i.sid===s.id&&balOf(i)>0).sort((a,b)=>String(a.month).localeCompare(String(b.month)));const t=inv.reduce((a,i)=>a+balOf(i),0);return remHref(s.phone,remMsg(s.parent||'waalid',inv.map(i=>`${s.name} · ${mName(i.month)}: ${CFG.cur||'$'}${f2(balOf(i))}`),t))};
 const remPar=p=>{const lines=[];let t=0;kids(p.id).forEach(s=>D.invoices.filter(i=>i.sid===s.id&&balOf(i)>0).sort((a,b)=>String(a.month).localeCompare(String(b.month))).forEach(i=>{lines.push(`${s.name} · ${mName(i.month)}: ${CFG.cur||'$'}${f2(balOf(i))}`);t+=balOf(i)}));return remHref(p.phone,remMsg(p.name,lines,t))};
@@ -525,7 +527,7 @@ const attOf=(sid,from,to)=>{const c={P:0,A:0,L:0,K:0,E:0,t:0,QB:0,QG:0,QS:0,qt:0
 const mRange=m=>[m+'-01',m+'-31'];
 const XV={};
 V.xaadiris=()=>xNav()+(XV[S.xv]||XV.hub)();
-const stuMsg=(s,txt)=>remHref(s.phone,`Asc ${s.parent||'waalid'}, ${CFG.school}:\n${txt}\nMahadsanid.`);
+const stuMsg=(s,txt)=>remHref(s.phone,signed(`Asc ${s.parent||'waalid'},\n${txt}`));
 XV.err=()=>{const m=S.xm;const L=D.incidents.filter(i=>i.type!=='Taxdiid'&&(!m||String(i.date).slice(0,7)===m)&&(!S.cls||stu(i.sid)?.cls===S.cls)&&(!S.et||i.type===S.et)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const rb=rep('khaladaad',['Taariikh','Ardayga','Fasalka','Nooca','Darajada','Faahfaahin','Tallaabada','Qoray'],L.map(i=>{const s=stu(i.sid)||{};return [i.date,s.name||'',s.cls||'',i.type,i.level,i.desc||'',i.action||'',i.by||'']}));
   return hd('Khaladaadka la diiwaangeliyay',rb+'<button class="btn p" data-act="errNew">+ Khalad cusub</button>')+`<div class="card"><div class="row" style="margin-bottom:14px"><div class="f"><label for="xm">Bisha</label><input type="month" id="xm" data-bind="xm" value="${esc(S.xm)}"></div>${clsSel('cls')}<div class="f"><label for="et">Nooca</label>${sel('et',S.et,'Dhammaan',ERRT)}</div></div>
@@ -876,7 +878,7 @@ EV.r_par=()=>{const act=new Set(active().map(s=>s.id));const PL=D.parents.filter
   const pick=`<div class="row" style="margin-bottom:14px"><div class="f" style="flex:2"><label for="ePid">Waalidka</label>${sel('ePid',p?.id||'','Dooro waalid',PL.map(x=>[x.id,x.name+(x.phone?' · '+x.phone:'')+' ('+kids(x.id).filter(s=>act.has(s.id)).length+')']))}</div>${termSel()}</div>`;
   if(!p)return rHd('Warbixinta Waalidka')+`<div class="card">${pick}<p class="mute">Dooro waalidka si aad u aragto natiijooyinka carruurtiisa oo dhan.</p></div>`;
   const K=kids(p.id).filter(s=>act.has(s.id)).sort(byName).map(s=>{const R=resOf(clsIn(s),S.eT);return [s,R,R.rows.find(r=>r.s.id===s.id)]});
-  const msg=`Asc ${p.name}, ${CFG.school}:\nNatiijooyinka carruurtaada · ${S.eT||'Sannadka '+eY()}\n\n`+K.map(([s,R,r])=>r&&r.pct!=null?`${s.name} (${s.cls}): ${f1(r.pct)} · darajo ${grade(r.pct)} · kaalinta ${r.rank}/${R.n} · ${isOk(r)?'Gudbay':'Dhacay'}`+(r.fail.length?`\n  Maaddooyinka u baahan dadaal: ${r.fail.join(', ')}`:''):`${s.name} (${s.cls}): natiijo weli ma jirto`).join('\n')+'\n\nMahadsanid.';
+  const msg=`Asc ${p.name},\nNatiijooyinka carruurtaada · ${S.eT||'Sannadka '+eY()}\n\n`+K.map(([s,R,r])=>r&&r.pct!=null?`${s.name} (${s.cls}): ${f1(r.pct)} · darajo ${grade(r.pct)} · kaalinta ${r.rank}/${R.n} · ${isOk(r)?'Gudbay':'Dhacay'}`+(r.fail.length?`\n  Maaddooyinka u baahan dadaal: ${r.fail.join(', ')}`:''):`${s.name} (${s.cls}): natiijo weli ma jirto`).join('\n')+'\n\nMahadsanid.\n'+CFG.school;
   const h=remHref(p.phone,msg);
   return rHd('Warbixinta Waalidka',(K.some(x=>x[2]&&x[2].pct!=null)?`<button class="btn" data-act="parCards">Soo deji report cards (${esc(S.ePg||'A5')})</button>`:'')+(h?`<a class="btn p" href="${esc(h)}" target="_blank" rel="noopener">U dir waalidka (WhatsApp)</a>`:''))+`<div class="card">${pick}<div class="grid2">${K.map(([s,R,r])=>`<div class="card" style="box-shadow:none"><h3 dir="auto" style="margin:0 0 2px">${esc(s.name)}</h3><p class="mute sm" style="margin:0 0 10px"><span dir="auto">${esc(s.cls)}</span> · ${esc(s.no||'')}</p>${r&&r.pct!=null?`<table><tbody>${R.subs.map(x=>{const o=r.per[x];return `<tr><td>${esc(x)}</td><td class="n">${o?o.sc+'/'+o.mx:'—'}</td><td>${o?`<span class="tag ${o.p>=EXC().pass?'ok':'bad'}">${esc(grade(o.p))}</span>`:''}</td></tr>`}).join('')}</tbody><tfoot><tr><th>Wadarta</th><th class="n">${f1(r.pct)}</th><th>${resTag(r)}</th></tr></tfoot></table><p class="sm" style="margin:8px 0 0">Kaalinta fasalka: <b>${r.rank} / ${R.n}</b></p>`:'<p class="mute">Natiijo weli ma jirto.</p>'}</div>`).join('')}</div>
   <h3 style="margin:18px 0 6px">Fariinta waalidka</h3><pre class="sm" style="white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:10px;margin:0">${esc(msg)}</pre></div>`};
@@ -891,7 +893,7 @@ EV.r_zero=()=>{const cs=S.eC?[S.eC]:eClasses();const ty=S.eZt||'';const L=[];let
 const minData=t=>{const P=EXC().pass;return eClasses().filter(c=>!S.eC||c===S.eC).map(c=>{const R=resOf(c,t);const st=eY()===CFG.year?active().filter(s=>s.cls===c):R.rows.map(r=>r.s);const sx=x=>st.filter(s=>s.sex===x).length;const g=R.rows.filter(r=>r.pct!=null);const gs=x=>g.filter(r=>r.s.sex===x);
   return {c,lvl:cm(c).level||'',w:sx('Wiil'),g:sx('Gabar'),n:st.length,sat:g.length,ok:g.filter(r=>r.pct>=P).length,okW:gs('Wiil').filter(r=>r.pct>=P).length,okG:gs('Gabar').filter(r=>r.pct>=P).length,avg:R.avg}})};
 const minHtml=t=>{const L=minData(t);const S2=k=>L.reduce((a,x)=>a+x[k],0);const tot={w:S2('w'),g:S2('g'),n:S2('n'),sat:S2('sat'),ok:S2('ok'),okW:S2('okW'),okG:S2('okG')};const row=(x,b)=>`<td>${x.w}</td><td>${x.g}</td><td>${x.n}</td><td>${x.sat}</td><td>${x.okW}</td><td>${x.okG}</td><td>${x.ok}</td><td>${x.sat-x.ok}</td><td>${x.sat?Math.round(x.ok/x.sat*100)+'%':'—'}</td>`;
-  return `<div class="mn"><div class="mh"><b>${esc(CFG.school)}</b><div>${esc([CFG.address,CFG.phone,CFG.email].filter(Boolean).join(' · '))}</div><h2>Warbixinta Natiijooyinka Imtixaanka</h2><div>Loogu talagalay: Wasaaradda Arrimaha Diinta &amp; Awqaafta</div><div>Sannad-dugsiyeedka ${esc(eY())} · ${esc(t||'Sannadka oo dhan')} · Taariikhda: ${esc(today())}</div></div>
+  return `<div class="mn"><div class="mh">${paperName()}<div>${esc([CFG.address,CFG.phone,CFG.email].filter(Boolean).join(' · '))}</div><h2>Warbixinta Natiijooyinka Imtixaanka</h2><div>Loogu talagalay: Wasaaradda Arrimaha Diinta &amp; Awqaafta</div><div>Sannad-dugsiyeedka ${esc(eY())} · ${esc(t||'Sannadka oo dhan')} · Taariikhda: ${esc(today())}</div></div>
   <table><thead><tr><th rowspan="2">Fasalka</th><th rowspan="2">Heerka</th><th colspan="3">Ardayda diiwaangashan</th><th rowspan="2">Galay imtixaanka</th><th colspan="3">Gudbay</th><th rowspan="2">Dhacay</th><th rowspan="2">Gudbitaan %</th></tr><tr><th>Wiil</th><th>Gabar</th><th>Wadar</th><th>Wiil</th><th>Gabar</th><th>Wadar</th></tr></thead>
   <tbody>${L.map(x=>`<tr><td dir="auto">${esc(x.c)}</td><td>${esc(x.lvl)}</td>${row(x)}</tr>`).join('')}</tbody><tfoot><tr><th colspan="2">Wadarta guud</th>${row(tot).replace(/td>/g,'th>')}</tr></tfoot></table>
   <div class="ms"><div>Maamulaha dugsiga<br><br>Magaca: ____________________<br>Saxiixa: ____________________</div><div>Shaabadda dugsiga</div></div></div>`};
@@ -1181,7 +1183,7 @@ const PHN='{waalid} {arday} {fasal} {deyn} {taariikh}';
 const pGrp=L=>{const M=new Map();L.forEach(s=>{const k=s.pid||'t'+(waNum(s.phone)||s.id);if(!M.has(k)){const p=par(s.pid);M.set(k,{k,n:p?.name||s.parent||'waalid',p:p?.phone||s.phone||'',kids:[]})}M.get(k).kids.push(s)});return [...M.values()].sort((a,b)=>a.n.localeCompare(b.n))};
 const gDebt=g=>r2(g.kids.reduce((a,s)=>a+stuDebt(s.id),0));
 const mFill=(t,g)=>String(t).replace(/\{(\w+)\}/g,(m,k)=>({waalid:g.n,arday:g.kids?.map(s=>s.name).join(', ')||'',fasal:g.kids?[...new Set(g.kids.map(s=>s.cls))].join(', '):'',deyn:g.kids?(CFG.cur||'$')+f2(gDebt(g)):'',taariikh:today()})[k]??m);
-const asc=(n,t)=>`Asc ${n}, ${CFG.school}:\n${t}\nMahadsanid.`;
+const asc=(n,t)=>signed(`Asc ${n},\n${t}`);
 const DEBTTO='Waalidiinta deynta leh';
 const recips=x=>{if(x.to==='Shaqaalaha')return D.staff.filter(s=>s.status!=='ka baxay').sort(byName).map(s=>({k:'st'+s.id,n:s.name,p:s.phone||''}));const G=pGrp(active());return x.to==='Hal waalid'?G.filter(g=>g.k===x.pid):x.to===DEBTTO?G.filter(g=>gDebt(g)>0):x.to==='Dhammaan waalidiinta'?G:pGrp(active()).filter(g=>g.kids.some(s=>'Waalidiinta '+s.cls===x.to))};
 const MKIND={gen:'Fariin guud',abs:'Maqnaansho',late:'Habsan',inv:'Qaansheeg',exam:'Imtixaan'};
