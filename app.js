@@ -1401,6 +1401,7 @@ function dress(root){if(!root)return;
   for(const g of root.querySelectorAll('.grid2:not(.hub)'))if(g.children.length===4)g.classList.add('two');
   for(const f of root.querySelectorAll('input[type=file]')){if(f.closest('.fpk'))continue;const w=document.createElement('span');w.className='fpk';f.replaceWith(w);const t=document.createElement('span');t.innerHTML='<b>Dooro fayl</b><i>Fayl lama dooran</i>';w.append(f,t);f.addEventListener('change',()=>{t.lastChild.textContent=f.files[0]?.name||'Fayl lama dooran'})}
   for(const e of root.querySelectorAll('.empty')){if(!e.querySelector('.ei'))e.insertAdjacentHTML('afterbegin',`<i class="ei">${pic(pick(PRULE,e.textContent,'list'))}</i>`)}
+  for(const t of root.querySelectorAll('.card>table,.mbox>table,.rpt>table,.rc>table')){const w=mk('div','tw');t.before(w);w.append(t)}
   if(root.id==='mbox'){const h=root.querySelector(':scope>h2');if(h){h.classList.add('mh');if(root.querySelector('.who,.receipt'))btnIc(root.querySelectorAll('.mft .btn'));if(!h.querySelector('.mhi'))h.insertAdjacentHTML('afterbegin',`<i class="mhi">${pic(pick(HRULE,h.textContent,'')||pick(PRULE,h.textContent,'')||pick(PRULE,root.querySelector('.kpi span')?.textContent||'','list'))}</i>`)}}}
 document.documentElement.style.setProperty('--wm',`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#ffffff" color="#ffffff">${EMB}</svg>`)}")`);
 function route(){const r=location.hash.slice(1);return V[r]&&r!=='home'?r:'home'}

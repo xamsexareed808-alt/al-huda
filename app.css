@@ -390,4 +390,14 @@ main:not(.por)>.hd::before{filter:brightness(0) invert(1)}
 .mbox .kpis.vw>.kpi b,.mbox .kpis.vw>.kpi b[style],.card .kpis.vw>.kpi b{color:#fff!important}.mbox .kpis.vw>.kpi:has(b[style*="--bad"]) b{color:#fff!important}
 @media(max-width:600px){.mbox .fx,.card .fx{grid-template-columns:repeat(2,minmax(0,1fr))}.fx>div{grid-template-columns:30px minmax(0,1fr);column-gap:8px;padding:9px}.fx i{width:30px;height:30px}.fx i svg{width:16px;height:16px}.fx dt{font-size:13.5px}.fx dd{font-size:15px}}
 .fx>div{align-content:center}
-@media(max-width:600px){main:not(.por)>.hd:has(>.avt)>.btn:first-child{flex:1 1 100%;justify-content:flex-start}main:not(.por)>.hd:has(>.avt)>h1{flex:1 1 calc(100% - 60px)}.dpr+table td{padding-inline:4px}.dpr+table .tag{padding:3px 8px;font-size:13px}.dpr+table .btn.s{padding:0 9px}}
+@media(max-width:600px){main:not(.por)>.hd:has(>.avt)>.btn:first-child{flex:1 1 100%;justify-content:flex-start}main:not(.por)>.hd:has(>.avt)>h1{flex:1 1 calc(100% - 60px)}.dpr+.tw>table td{padding-inline:4px}.dpr+.tw>table .tag{padding:3px 8px;font-size:13px}.dpr+.tw>table .btn.s{padding:0 9px}}
+/* small cards and columns: tables fit the card, and one that still can't scrolls inside it (tests/fit.mjs checks every view) */
+.rcards{grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr))}.rc{min-width:0;overflow-x:auto;border-radius:16px}.rc table.grid{width:100%}.rc table.grid :is(th,td){padding:9px 8px}.rc table.grid td:first-child{white-space:nowrap}.rch b{min-width:0}.rch span{flex:none}
+.grid2>*,.fb>*,.tw{min-width:0}.tw{overflow-x:auto}.row>.f{min-width:min(100%,130px)}td .tag{max-width:100%;white-space:normal}
+@media(max-width:600px){.rc{padding:12px 8px}.rc table.grid :is(th,td){padding:8px 4px;font-size:13px}.rc table.grid thead th{font-size:12.5px}}
+@media(min-width:760px){.scroll>table.grid td:last-child:has(>.acts){position:sticky;right:0;background:var(--card);box-shadow:-10px 0 12px -12px rgba(19,49,92,.45)}.scroll>table.grid td>.acts{flex-wrap:wrap!important}}
+@media(min-width:760px) and (max-width:1500px){.scroll>table.grid :is(td,thead th){padding-inline:8px}}
+@media(max-width:600px){.rc table.grid td:first-child{white-space:normal}}
+@media(min-width:760px){.scroll>table.grid td>.acts:has(>:nth-child(4)){min-width:228px}.scroll>table.grid:has(td>.acts) thead th:last-child{position:sticky;right:0}}
+.card>.row>.btn,.mft>.btn,.hd>.btn{max-width:100%;white-space:normal;padding-block:6px;text-align:start}
+@media(max-width:600px){.fb>.f:not(:has(input,select)){grid-column:1/-1}}
