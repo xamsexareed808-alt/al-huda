@@ -401,3 +401,15 @@ main:not(.por)>.hd::before{filter:brightness(0) invert(1)}
 @media(min-width:760px){.scroll>table.grid td>.acts:has(>:nth-child(4)){min-width:228px}.scroll>table.grid:has(td>.acts) thead th:last-child{position:sticky;right:0}}
 .card>.row>.btn,.mft>.btn,.hd>.btn{max-width:100%;white-space:normal;padding-block:6px;text-align:start}
 @media(max-width:600px){.fb>.f:not(:has(input,select)){grid-column:1/-1}}
+/* a number card opens the rows behind its number */
+.kpi[data-act]{cursor:pointer;transition:transform .15s,box-shadow .15s}.kpi[data-act]:hover{transform:translateY(-2px);box-shadow:0 16px 28px -14px rgba(19,49,92,.7)}.kpi[data-act]:active{transform:none}
+.kpi[data-act]::after{content:"";position:absolute;right:18px;bottom:16px;width:9px;height:9px;border:solid currentColor;border-width:2.5px 2.5px 0 0;transform:rotate(45deg);opacity:.75}
+.kpi[data-act]:focus-visible,.klk:focus-visible{outline:3px solid #d9a62e;outline-offset:2px}
+.mbox>.mh:focus{outline:0}.mbox .kh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin:-4px 0 14px}.kh b{font-size:30px;font-weight:800;line-height:1.2;color:light-dark(#13315c,#f3cf7a);font-variant-numeric:tabular-nums}.kh span{color:var(--mute);font-size:15.5px}
+.kq{display:flex;align-items:center;gap:12px;margin-bottom:12px}.kq input{flex:1;min-width:0}.kq span{white-space:nowrap}
+.kt .kk{font-weight:800}.kt td{overflow-wrap:anywhere}.kt td.n,.kt tfoot th{white-space:nowrap}.kt tfoot th{position:static;background:var(--soft);color:var(--ink);border-top:2px solid #d9a62e;padding:12px 10px;font-size:15.5px}.kt tfoot th:not(.n){text-align:start}
+.klk{padding:0;border:0;background:none;color:light-dark(#2a5d96,#9cc3ef);font:inherit;font-weight:700;text-align:start;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}.klk:hover{text-decoration-color:currentColor}
+.kt td[dir=auto],.kt th:not(.n){text-align:left}
+.kmr{display:flex;margin:12px auto 0}.kmr[hidden]{display:none}
+@media(max-width:600px){.kh b{font-size:26px}.kt tfoot tr{display:flex;flex-wrap:wrap;gap:4px 18px;padding:10px 0}.kt tfoot th{padding:0;border:0;background:none}.kt tfoot th:empty{display:none}.kt tfoot th[data-l]::before{content:attr(data-l) ": ";font-weight:500;color:var(--mute)}.kt td.n{text-align:start}}
+@media(prefers-reduced-motion:reduce){.kpi[data-act]{transition:none}.kpi[data-act]:hover{transform:none}}
