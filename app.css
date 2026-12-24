@@ -437,3 +437,5 @@ main.tch,main.por{padding-bottom:112px}
 main.tch .savebar{bottom:calc(84px + env(safe-area-inset-bottom))}:is([data-role=macallin],[data-role=waalid]) #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 @media(max-width:600px){.ta .tile{flex-basis:33.33%;font-size:15px}.ta .tile .ic{width:70px;height:70px}.ta .tile .ic svg{width:32px;height:32px}.bot button{font-size:12.5px}}
 @media print{.bot{display:none}}
+.att button.on[data-v=SF]{background:#1e7a46;color:#fff;border-color:transparent}.att button.on[data-v=SD]{background:#2a5d96;color:#fff;border-color:transparent}.att button.on[data-v=SL]{background:#d9a62e;color:#2a1a00;border-color:transparent}.att button.on[data-v=SN]{background:#b3261e;color:#fff;border-color:transparent}
+.sbn{width:100%;min-width:150px;max-width:340px}@media(max-width:600px){.sbn{max-width:none}}
