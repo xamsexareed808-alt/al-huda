@@ -468,3 +468,5 @@ main.tch .savebar{bottom:calc(84px + env(safe-area-inset-bottom))}:is([data-role
 .ms select{margin-inline-end:7px}
 @media(max-width:640px){.mkt .atb input{flex-basis:78px;width:78px;padding-inline:7px;appearance:textfield;-moz-appearance:textfield}.mkt .atb select{padding-inline:10px 4px}.mkt tbody tr{padding-inline:4px}}
 .mkt .atb input::-webkit-inner-spin-button{appearance:none;margin:0}
+@media(min-width:601px){.rcv .acts{justify-content:flex-start}}
+@media(max-width:380px){.fx dd .tag{white-space:normal}}
