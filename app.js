@@ -28,7 +28,7 @@ const COLS=['students','parents','quran','invoices','payments','attendance','exa
 const SCHOOL='Madarasada Al-Huda',SCHOOL_LONG=SCHOOL+' ee Xifdinta Qur\u2019aanka Kariimka',SCHOOL_AR='مدرسة الهدى لتحفيظ القرآن الكريم';
 const longName=()=>CFG.school===SCHOOL?SCHOOL_LONG:CFG.school;
 const paperName=()=>`<b>${esc(longName())}</b>${CFG.school===SCHOOL?`<div class="ar" lang="ar" dir="rtl" style="font-size:19px;font-weight:700;color:#13315c">${SCHOOL_AR}</div>`:''}`;
-const DEF={school:SCHOOL,year:'2026-2027',cur:'$',classes:['Fasalka 1','Fasalka 2','Fasalka 3','Fasalka 4','Fasalka 5','Fasalka 6','Fasalka 7','Fasalka 8'],subjects:['Af-Soomaali','Carabi','Ingiriisi','Xisaab','Saynis','Cilmiga Bulshada','Tarbiyo Islaami'],accounts:['Zaad','eDahab','Cash'],markaz:['Xarunta Dhexe','Xarunta Bari'],shifts:['Subax','Galab','Habeen'],levels:['Higaad','Quraan','Murajaco','Qiraa\'aat']};
+const DEF={school:SCHOOL,year:'2026-2027',cur:'$',classes:['Fasalka 1','Fasalka 2','Fasalka 3','Fasalka 4','Fasalka 5','Fasalka 6','Fasalka 7','Fasalka 8'],subjects:['Af-Soomaali','Carabi','Ingiriisi','Xisaab','Saynis','Cilmiga Bulshada','Tarbiyo Islaami'],accounts:['Zaad','eDahab','Cash'],markaz:['Xarunta Dhexe','Xarunta Bari'],shifts:['Subax','Galab','Habeen'],levels:['Higaad','Quraan','Murajaco']};
 const MONTHS=['Janaayo','Febraayo','Maarso','Abriil','Maajo','Juun','Luulyo','Agoosto','Sebtembar','Oktoobar','Nofembar','Desembar'];
 
 const $=s=>document.querySelector(s);
@@ -45,6 +45,8 @@ const opts=(arr,sel,blank)=>(blank!=null?`<option value="">${esc(blank)}</option
 const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 
 /* ---------- store ---------- */
+/* The school does not teach Qiraa'aat (2026-12-24): the level is left out wherever levels are read. Records written earlier stay stored. */
+const NOLV=/^qiraa.?aat$/i;
 let CFG={...DEF},USERS=[],LOADED=false,ME=null,LOADNOTE='',BACKUP=null;
 const D=Object.fromEntries(COLS.map(c=>[c,[]]));
 /* ---------- data: a copy of what the server lets this person see ---------- */
@@ -59,7 +61,7 @@ const errMsg=e=>{if(typeof e==='string')return e;const m=e&&e.message||'';
   if(m==='conflict')return 'Qof kale ayaa isla xogtan hadda beddelay. Tii cusbayd waa la soo raray; dib u eeg, kadibna mar kale kaydi.';
   if(String(e?.code||'').startsWith('PT')||e?.status===0)return m;if(e?.status===429)return 'Codsiyo badan ayaa la diray. Sug wax yar oo isku day mar kale.';return 'Khalad ayaa dhacay. Isku day mar kale.'};
 function apply(rows,gone){
-  const by={};for(const [c,id,v,b] of rows){VER[c+'/'+id]=v;if(c==='config'){if(id==='main')CFG={...DEF,...b};continue}if(D[c])(by[c]=by[c]||new Map()).set(id,{...b,id,[VS]:v})}
+  const by={};for(const [c,id,v,b] of rows){VER[c+'/'+id]=v;if(c==='config'){if(id==='main'){CFG={...DEF,...b};CFG.levels=(CFG.levels||[]).filter(l=>!NOLV.test(l))}continue}if(D[c])(by[c]=by[c]||new Map()).set(id,{...b,id,[VS]:v})}
   for(const [c,id] of gone||[]){delete VER[c+'/'+id];if(D[c])(by[c]=by[c]||new Map()).set(id,null)}
   for(const c in by){const M=by[c];D[c]=D[c].map(x=>{if(!M.has(x.id))return x;const y=M.get(x.id);M.delete(x.id);return y}).filter(Boolean);for(const y of M.values())if(y)D[c].push(y)}}
 function wipe(){SEQ=0;ACL=null;for(const c of COLS)D[c]=[];for(const k in VER)delete VER[k];CFG={...DEF};USERS=[];BACKUP=null}
@@ -303,7 +305,7 @@ function impRows(){const rows=parseCsv($('#imp_t').value||'');if(rows.length<2)r
   if(iN<0)return {err:'Tiirka "Magac" lama helin safka koowaad.'};const have=new Set(D.parents.map(p=>waNum(p.phone)).filter(Boolean));
   const out=[],skip=[];rows.slice(1).forEach(r=>{const o={name:(r[iN]||'').trim(),phone:iP>=0?(r[iP]||'').trim():'',phone2:iP2>=0&&iP2!==iP?(r[iP2]||'').trim():'',address:iA>=0?(r[iA]||'').trim():'',rel:iR>=0?(r[iR]||'').trim():''};if(!o.name)return;if(o.phone&&have.has(waNum(o.phone))){skip.push(o.name);return}if(o.phone)have.add(waNum(o.phone));out.push(o)});return {out,skip}}
 const cm=c=>(CFG.cmeta||{})[c]||{};
-const TAGC={Higaad:'#1b8fa6',Quraan:'#6b7280',Murajaco:'#7c4dbe',"Qiraa'aat":'#2e9a52'};
+const TAGC={Higaad:'#1b8fa6',Quraan:'#6b7280',Murajaco:'#7c4dbe'};
 const ctag=(v,c)=>v?`<span class="tag sol" style="background:${c||TAGC[v]||'#2f6fdb'}">${esc(v)}</span>`:'';
 const CCOLS=[['n','#'],['id','ID'],['code','Koodh'],['name','Fasalka'],['level','Heerka'],['shift','Galinka'],['markaz','Markazka'],['cnt','# Ardayda'],['fee','Khidmad'],['status','Xaalad']];
 function clsRows(){const A=active();const q=S.cq.toLowerCase();
@@ -630,7 +632,7 @@ XV.attList=()=>{const L=D.attendance.filter(a=>a.date>=S.xf&&a.date<=S.xt&&(!S.c
 /* One handed-in sheet, to read only: what it is, a tab per part, a coloured box per state, a ring, and the pupils. The marks decide who is listed, so a pupil who has since moved class still shows.
    A state is [stored value, name, colour]. */
 const WQS={a:[['P','Jooga','ok'],['A','Maqan','bad'],['L','Habsan','warn'],['E','Fasax','info']],q:[['B','Ka baxay','ok'],['G','Garanwaa','bad'],['S','Iska dhex fadhiday','warn']],m:[['F','Fiican','ok'],['D','Dhexdhexaad','info'],['L','Daciif','warn'],['N','Ma subcin','bad']]};
-WQS.h=WQS.r=WQS.q;
+WQS.h=WQS.q;
 const WQC={ok:'#1e7a46',bad:'#a8281f',warn:'#d9a62e',info:'#2a5d96',none:'#6b7280'};
 const wqRec=()=>{const[d,c]=(S.wqId||'').split('|');return attRec(d,c)||(S.wqId?null:D.attendance.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0])};
 /* The pupils of one tab with their state and the place or lesson written beside it. */
@@ -655,7 +657,7 @@ XV.sheet=()=>{const rec=wqRec(),bk='<button class="btn" data-act="wqBack">← Di
   const by=k==='m'?subRec(rec.date,rec.cls)?.by:rec.by;
   return `<div class="hd">${bk}<h1>Xaadiris</h1><button class="btn p" data-act="attOpen" data-id="${esc(id+'|'+k)}">Wax ka beddel</button>${ME.role==='maamule'?`<button class="btn" data-act="wqDel" data-id="${esc(id)}">Tirtir</button>`:''}</div>
   <section class="box wqf">${facts([['Markaz / Dugsi',esc(cm(rec.cls).markaz||CFG.school)],['Fasalka',`<bdi>${esc(rec.cls)}</bdi>`],['Taariikhda',esc(rec.date)],['Galinka',esc((S.wqSh?[S.wqSh]:shs).map(shN).join(', '))],['Macallinka gudbiyay',esc(by||'')]])}</section>
-  <div class="steps" role="tablist">${['a','h','m','r','q'].map(x=>`<button role="tab" aria-selected="${x===k}" class="${x===k?'on':''}" data-act="wqTo" data-id="${x}">${wqTab(x)} <small>${wqAll(rec,x).filter(wqIn).length} arday</small></button>`).join('')}</div>
+  <div class="steps" role="tablist">${['a','h','m','q'].map(x=>`<button role="tab" aria-selected="${x===k}" class="${x===k?'on':''}" data-act="wqTo" data-id="${x}">${wqTab(x)} <small>${wqAll(rec,x).filter(wqIn).length} arday</small></button>`).join('')}</div>
   ${all.length?`<div class="kpis wqk">${box('Wadarta ardayda','all',all)}${st.map(x=>box(x.l,x.c,x.L)).join('')}</div>`:''}
   <div class="card">${!all.length?`<div class="empty">Fasalkan arday jooga oo heerka ${wqTab(k)} ah ma jiro.</div>`:`${done?'':`<p class="tag warn wqn">${wqTab(k)} maalintan weli lama gudbin.</p>`}
   <div class="wqp"><i style="background:conic-gradient(${seg})" role="img" aria-label="${esc(st.map(x=>x.l+' '+x.L.length).join(', '))}"></i><ul>${st.map(x=>`<li><i style="background:${WQC[x.c]}"></i>${esc(x.l)} <b>${Math.round(x.L.length/all.length*100)}%</b></li>`).join('')}</ul></div>
@@ -763,14 +765,14 @@ XV.hub=()=>{const t=today();const cs=CFG.classes.filter(c=>active().some(s=>s.cl
   <div class="card"><h2 style="margin-bottom:10px">14-kii maalmood ee ugu dambeeyay</h2><div class="trend">${days.map(x=>{const k=dayPct(x);return `<div class="tc" title="${esc(x)}: ${k.pct??'—'}%"><div class="tb2"><i style="height:${k.pct||0}%"></i></div><span>${esc(DOW[new Date(x+'T12:00:00Z').getUTCDay()].slice(0,2))}</span><b>${k.pct??'—'}</b></div>`}).join('')}</div><p class="mute sm">Boqolleyda ardayda joogtay maalin kasta (habsan waa jooga, fasax lama tiriyo jooga).</p></div></div>
   <div class="hubc card" style="margin-top:16px"><h2>Ku soo dhawoow, ${esc(ME.name)}</h2>${[['g_att','Xaadiris'],['g_err','Khaladaad'],['g_rep','Warbixin'],['status','Waxka beddel xaaladda ardayga'],['follow','Ardayda sida gaarka ah loola socdo'],['exam','Xaadiris ka imtixaanka']].map(([k,l])=>`<button class="pill" data-act="xGo" data-id="${k}">${esc(l)}</button>`).join('')}</div>`};
 /* One sheet per class and day, with a tab for each level. Murajaco is the same record as Subcis, so nobody writes it twice. */
-const LVT={q:['Quraan','2','Quraan'],h:['Higaad','3','Higaad'],r:["Qiraa'aat",'4','Qiraa\u2019aat'],m:['Murajaco','5','Murajaco']};
+const LVT={q:['Quraan','2','Quraan'],h:['Higaad','3','Higaad'],m:['Murajaco','4','Murajaco']};
 const hasLv=(s,l)=>(s.levels||[]).includes(l);
 /* Pupils of a level. Quraan also holds those with no level, and everyone when a class has no levels at all. */
 const lvOf=(L,k)=>{const l=LVT[k][0];if(k==='q'){const X=L.filter(s=>hasLv(s,l)||!(s.levels||[]).length);return X.length?X:L}return L.filter(s=>hasLv(s,l))};
 const clsP=()=>active().filter(s=>s.cls===(S.attCls||CFG.classes[0])&&inSh(s));
 const stepNav=()=>{const P=clsP(),b=(k,n,l,c)=>`<button role="tab" aria-selected="${(S.tm||'a')===k}" class="${(S.tm||'a')===k?'on':''}" data-act="tmGo" data-id="${k}"><b>${n}</b> ${l} <small>${c} arday</small></button>`;
   return `<div class="steps" role="tablist">${b('a',1,'Xaadiris',P.length)}${Object.entries(LVT).map(([k,[,n,l]])=>b(k,n,l,(k==='m'?sbPick(P):lvOf(P,k)).length)).join('')}</div>`};
-XV.take=()=>{if(S.tm==='q')return takeQ();if(S.tm==='m')return XV.sub(1);if(S.tm==='h'||S.tm==='r')return takeL(S.tm);
+XV.take=()=>{if(S.tm==='q')return takeQ();if(S.tm==='m')return XV.sub(1);if(S.tm==='h')return takeL(S.tm);
   const c=S.attCls||CFG.classes[0];const d=S.attDate;const key=d+'_'+c;const rec=attRec(d,c);
   const mk=S.att[key]=S.att[key]||{},done=x=>active().some(s=>s.cls===c&&(s.shift||'')===x&&rec?.marks?.[s.id]);
   /* A shift nobody has handed in yet starts as present; one already handed in shows only what was written. */
@@ -881,8 +883,8 @@ function atBox(sid,key,d){const v=(S.qa[key]||{})[sid]||{},h=lastAt(sid,addDays(
   return `<div class="atb"><select data-ats="${esc(sid)}" aria-label="Suuradda">${opts(L,c,'Suurad')}</select><input type="number" inputmode="numeric" min="0" max="${c?QS[c-1].l.length:286}" data-ata="${esc(sid)}" id="ata_${esc(sid)}" value="${esc(v.a??'')}" placeholder="${h?'Hore '+h.a:'Aayad'}" aria-label="Aayadda"></div>`}
 /* Checks what was typed; returns the places to store. */
 function atRead(m,date){const o={};for(const [sid,v] of Object.entries(m)){if(v.a===''||v.a==null)continue;const q=num(v.s)||lastAt(sid,addDays(date,-1))?.s||0,a=num(v.a),n=stu(sid)?.name||'';if(!q)throw n+': dooro suuradda.';if(a<0||a%1||a>QS[q-1].l.length)throw `${n}: ${sName(q)} waxay leedahay ${QS[q-1].l.length} aayadood.`;o[sid]={s:q,a}}return o}
-/* Higaad and Qiraa'aat: the same three results, with the lesson written in words. */
-const LVF={h:'hig',r:'qir'};
+/* Higaad: the same three results as Quraan, with the lesson written in words. */
+const LVF={h:'hig'};
 const lvSt=(k,key,rec)=>{S.lv=S.lv||{};return S.lv[k+key]=S.lv[k+key]||JSON.parse(JSON.stringify(rec?.[LVF[k]]||{}))};
 const lvHere=(k,rec)=>lvOf(clsP().filter(s=>'PLK'.includes(rec?.marks?.[s.id]||'-')),k).sort(byName);
 function takeL(k){const c=S.attCls||CFG.classes[0],d=S.attDate,key=d+'_'+c,rec=attRec(d,c),f=LVF[k],T=LVT[k][2];
@@ -1501,7 +1503,7 @@ DV2.perms=()=>{const rs=Object.keys(ROLES).filter(r=>r!=='waalid');return `<div 
 DV2.school=()=>`<div class="grid2"><div class="card"><h2 style="margin-bottom:10px">Dugsiga</h2><table><tbody>${[['Magaca',CFG.school],['Sannad-dugsiyeedka',CFG.year],['Lacagta',CFG.cur],['Taleefan',CFG.phone||'—'],['Iimeel',CFG.email||'—'],['Cinwaanka',CFG.address||'—']].map(([k,v])=>`<tr><td class="mute">${esc(k)}</td><td><b>${esc(v||'—')}</b></td></tr>`).join('')}</tbody></table><div class="mft" style="justify-content:flex-start"><button class="btn p" data-act="djGen">Hagaaji</button></div></div><div><h2 style="margin:0 0 10px">Markaz-yada</h2>${listEd('markaz','Markaz',CFG.markaz||[])}</div></div>`;
 DV2.cls=()=>{S.dv='fasallada';return DV.fasallada()};
 DV2.subj=()=>listEd('subjects','Maaddo',CFG.subjects||[],'Maaddooyinka waxaa loo isticmaalaa imtixaannada iyo qoondeynta macallimiinta.');
-DV2.lvl=()=>listEd('levels','Mustawa',CFG.levels||[],'Mustawayaasha (heerarka) ardayda: tusaale Higaad, Quraan, Murajaco, Qiraa’aat.');
+DV2.lvl=()=>listEd('levels','Mustawa',CFG.levels||[],'Mustawayaasha (heerarka) ardayda: tusaale Higaad, Quraan, Murajaco.');
 DV2.assign=()=>{const st=D.staff.filter(x=>x.status!=='ka baxay');const A=CFG.assign||{};const cs=CFG.classes.filter(c=>active().some(s=>s.cls===c)||cm(c).status!=='Inactive');
   return `<div class="card"><p class="mute sm">U qoondee macallin maaddo kasta oo fasal kasta. Isbeddel kasta isla markiiba waa la kaydinayaa.</p>${!st.length?'<div class="empty">Shaqaale lama diiwaangelin. Ku dar qaybta Shaqaalaha.</div>':`<div class="scroll"><table class="grid"><thead><tr><th>Fasalka</th><th>Macallinka fasalka</th>${CFG.subjects.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${cs.map(c=>`<tr><td><b>${esc(c)}</b></td><td><select data-asg="${esc(c)}|__" aria-label="Macallinka fasalka ${esc(c)}">${opts(st.map(x=>[x.id,x.name]),cm(c).teacher||'','—')}</select></td>${CFG.subjects.map(x=>`<td><select data-asg="${esc(c+'|'+x)}" aria-label="${esc(c+' '+x)}">${opts(st.map(y=>[y.id,y.name]),A[c]?.[x]||'','—')}</select></td>`).join('')}</tr>`).join('')}</tbody></table></div>`}</div>`};
 DV2.week=()=>{const off=ACFG().off;return `<div class="card" style="max-width:640px"><p class="mute sm">Dooro maalmaha dugsigu furan yahay. Maalmaha xidhan lagama xisaabiyo xaadiriska.</p>${DOW.map((n,i)=>`<label class="chk" style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><input type="checkbox" data-wd="${i}"${off.includes(i)?'':' checked'}> <b style="flex:1">${esc(n)}</b> ${off.includes(i)?'<span class="tag">Fasax</span>':'<span class="tag ok">Waxbarasho</span>'}</label>`).join('')}</div>`};
@@ -1809,7 +1811,7 @@ document.addEventListener('click',async e=>{
   wqOpen:()=>{const[d,c,t]=id.split('|');Object.assign(S,{wqId:d+'|'+c,wqT:t||'a',wqS:'',wqSh:'',wqF:location.hash.slice(1)==='gudbiyay'?'gudbiyay':''});const go=()=>{S.xv='sheet';render();window.scrollTo(0,0)};if(S.wqF){location.hash='xaadiris';setTimeout(go,60)}else go()},
   wqTo:()=>{S.wqT=id;S.wqS='';render()},wqCol:()=>{S.wqC=!S.wqC;render()},wqSort:()=>{const o=S.wqO||['atd',1];S.wqO=o[0]===id?[id,-o[1]]:[id,1];render()},wqPrint:()=>wqPaper(),
   wqBack:()=>{if(S.wqF){S.wqF='';S.xv='hub';location.hash='gudbiyay';return}S.xv='attList';render();window.scrollTo(0,0)},
-  wqDel:()=>{const[d,c]=id.split('|'),r=attRec(d,c);if(!r||ME.role!=='maamule')return;confirmBox(`Xaadiriska ${c} ee ${d} oo dhan waa la tirtirayaa: joogitaanka, Quraanka, Higaadka iyo Qiraa’aatka. Murajacadu way haraysaa. 90 maalmood gudahood Dejinta ayaad ka soo celin kartaa.`,async()=>{await del('attendance',r.id);for(const x of ['att','qq','qa'])if(S[x])delete S[x][d+'_'+c];S.xv='attList';closeModal();render();toast('Waa la tirtiray.')})},
+  wqDel:()=>{const[d,c]=id.split('|'),r=attRec(d,c);if(!r||ME.role!=='maamule')return;confirmBox(`Xaadiriska ${c} ee ${d} oo dhan waa la tirtirayaa: joogitaanka, Quraanka iyo Higaadka. Murajacadu way haraysaa. 90 maalmood gudahood Dejinta ayaad ka soo celin kartaa.`,async()=>{await del('attendance',r.id);for(const x of ['att','qq','qa'])if(S[x])delete S[x][d+'_'+c];S.xv='attList';closeModal();render();toast('Waa la tirtiray.')})},
   attOpen:()=>{const[d,c,st]=id.split('|');S.tm=st||'a';S.attDate=d;S.attCls=c;S.ash='';S.xv='take';render();window.scrollTo(0,0)},
   folOwner:()=>{const f=D.follow.find(x=>x.id===id);const names=[...new Set([...USERS.map(u=>u.name),...D.staff.filter(x=>x.status!=='ka baxay').map(x=>x.name)])].filter(Boolean);form('Qofka la socda: '+(stu(f.sid)?.name||''),[{k:'owner',l:'Qofka',t:'select',o:names,blank:'—'}],{owner:f.owner||''},async v=>{await put('follow',{...f,owner:v.owner});toast('Waa la kaydiyay')})},
   xRep:()=>{S.xr=id;render()},
