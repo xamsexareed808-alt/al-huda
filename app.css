@@ -526,3 +526,22 @@ h1 .tot,h1 .tot:nth-child(n){display:inline-block;max-width:100%}
 @media(max-width:600px){main{padding-inline:14px}}
 @media(min-width:601px) and (max-width:1100px){main table.pyt:is(.stack,.pl):not(.grid) :is(thead th,tbody td){padding-inline:6px;font-size:15px}}
 @media(min-width:601px) and (max-width:900px){main table.pyt:is(.stack,.pl):not(.grid) :is(thead th,tbody td){padding-inline:4px;font-size:14px}}
+/* Office forms, buttons and boxes in the compact build of the school's old system: 38px fields, 54px from row to row, small corners. Phones keep the larger touch sizes. */
+@media(min-width:601px){:root:is([data-role=maamule],[data-role=xisaabiye]) main{
+.btn{min-height:38px;padding:0 15px;border-radius:8px}.btn.s{min-height:36px;padding:0 12px;border-radius:7px}
+input:not([type=checkbox],[type=radio]),select,textarea{min-height:38px;padding:5px 12px;border-radius:6px;font-size:16px}
+.card:not(.lcard){border-radius:8px;border:1px solid light-dark(#e0d8c2,#2f466b);box-shadow:0 1px 5px -1px rgba(19,49,92,.16)}
+label{font-weight:500}.savebar{border-radius:8px;border-top-width:3px;padding-block:7px}
+.hd>.btn,.hd>.tb>.btn{min-height:38px;border-radius:19px;padding:0 18px}
+.pill{min-height:52px;padding:6px 11px;border-radius:9px}.hub>.card>h2:first-child,.hubc>h2:first-child,.hubc>.row:first-child{padding-block:11px;font-size:18px}
+.flts>.f{min-height:38px}.flts>.f :is(input:not([type=checkbox]),select){min-height:34px;padding:0 8px;border-radius:17px}.lt .btn.s,.lt select,.lt>.srch input{min-height:38px;border-radius:7px}
+.shp label{padding:10px 14px;border-radius:8px}td .btn.s{border-radius:18px}.kpi{border-radius:12px}
+.pgrid{gap:24px;margin-bottom:22px}.pgrid .card{padding:22px 20px}.pr{padding:8px 0;gap:8px 16px}.pr>:first-child{font-weight:500}.pr :is(input,select){min-height:38px;font-size:16px}
+.pr output{min-height:38px;padding:4px 12px;border-radius:6px;border:1px solid light-dark(#ddd3b8,#3a5078);font-size:16px;font-weight:500}.pr output.due{font-weight:700}.pr output.tot{border-color:#13315c;font-size:17px;font-weight:700}
+.pinv{padding:18px 20px 20px}.pinv h2{font-size:19px;margin-bottom:12px}.pall{padding:11px 18px;margin-bottom:14px;border-radius:8px;gap:0 20px}.pall label{font-size:16px;font-weight:600}.pall input{min-height:38px;font-size:16px;font-weight:600;border-color:#1e7a46}
+table.pyt.stack.mkt:not(.grid) thead th{padding-block:3px;font-size:15.5px}.pyt th.mt1 label{font-weight:700}table.pyt.stack.mkt:not(.grid) tbody td{height:42px;padding-block:3px;font-size:16px}
+.pyt .mt1 label{min-height:34px;gap:8px}.pyt .pkc{width:18px;height:18px}.pyt .pyi{min-height:34px;padding:3px 10px;font-size:16px;font-weight:600}.pysb{display:none}}
+:root:is([data-role=maamule],[data-role=xisaabiye]) .mbox{border-radius:10px;padding:0 22px 20px;
+.btn{min-height:38px;border-radius:8px}.btn.s{min-height:36px;border-radius:7px}input:not([type=checkbox],[type=radio]),select,textarea{min-height:38px;padding:5px 12px;border-radius:6px;font-size:16px}
+label{font-weight:500}.shp label{padding:10px 14px;border-radius:8px}.mft{margin-top:16px;padding-top:14px}&>.mh{margin-inline:-22px;padding:10px 22px;border-radius:10px 10px 0 0;border-bottom-width:3px}}}
+@media(min-width:1101px){:root:is([data-role=maamule],[data-role=xisaabiye]) main .pyt :is(th,td){white-space:nowrap}.pyt.one :is(th,td):not(.mt1){width:16%}}
