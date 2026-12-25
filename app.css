@@ -480,3 +480,6 @@ main.tch .savebar{bottom:calc(84px + env(safe-area-inset-bottom))}:is([data-role
 @media(min-width:601px) and (max-width:1000px){.pyt :is(th,td){font-size:14.5px;padding-inline:5px;white-space:normal}.pyi{width:92px;font-size:16px;padding-inline:8px}.pyt td.mt1 label{min-width:46px}}
 .pys{display:none;color:var(--mute);font-size:13.5px}
 @media(min-width:601px) and (max-width:900px){.pyt .pyh{display:none}.pyt .pys{display:block}}
+/* Scholarship: three choices, one of them. */
+.lbl{display:block;font-weight:600;margin-bottom:6px}.shp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.shp label{display:flex;gap:12px;align-items:flex-start;margin:0;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;font-weight:400}.shp input{flex:none;width:22px;height:22px;min-height:0;margin:1px 0 0;padding:0;accent-color:#1e7a46}.shp b{display:block;font-size:16.5px;color:var(--ink)}.shp small{display:block;margin-top:2px;font-size:14px;color:var(--mute)}.shp label:has(:checked){border-color:#1e7a46;background:color-mix(in srgb,#1e7a46 10%,var(--card))}.shp label:has(:focus-visible){outline:3px solid #2a5d96;outline-offset:2px}#s_feeh{display:block;margin-top:5px;font-size:14px}
+@media(max-width:640px){.shp{grid-template-columns:1fr}}

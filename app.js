@@ -375,18 +375,26 @@ function stuForm(s){const n=!s;s=s||{country:'Somaliland',region:'TOGDHEER',city
   <div><label for="s_city">Magaalo *</label><input id="s_city" value="${esc(s.city)}"></div>
   <div><label for="s_shift">Galinka</label><select id="s_shift">${opts(CFG.shifts,s.shift,'Dooro')}</select></div>
   <div><label for="s_address">Xaafadda *</label><input id="s_address" value="${esc(s.address)}"></div>
-  <div><label for="s_fee">Khidmadda bishii *</label><input id="s_fee" type="number" step="any" inputmode="decimal" value="${esc(s.fee??'')}"></div>
-  <div><label for="s_ship">Deeq</label><select id="s_ship">${opts(['No','Half','Full'].map(x=>[x,so(x)]),s.ship||'No')}</select></div>
+  <div class="w"><span class="lbl" id="shl">Deeqda waxbarasho (scholarship) *</span><div class="shp" role="radiogroup" aria-labelledby="shl">${SHIPS.map(([k,l,t])=>`<label><input type="radio" name="s_ship" value="${k}"${(n?'':s.ship||'No')===k?' checked':''}><span><b>${l}</b><small>${t}</small></span></label>`).join('')}</div></div>
+  <div class="w"><label for="s_fee">Khidmadda bishii *</label><input id="s_fee" type="number" step="any" min="0" inputmode="decimal" value="${esc(s.fee??'')}"${s.ship==='Full'&&!n?' disabled':''}><small class="mute" id="s_feeh"></small></div>
   <div><label for="s_joined">Taariikhda diiwaangalinta</label><input id="s_joined" type="date" value="${esc(s.joined)}"></div>
   <div><label for="s_status">Xaaladda</label><select id="s_status">${opts(STAT,s.status)}</select></div>
   <div class="w"><label for="s_note">Xusuus</label><textarea id="s_note" style="min-height:70px">${esc(s.note)}</textarea></div>
   <div class="w err" id="ferr"></div><div class="w mft"><button type="button" class="btn" data-act="close">Ka noqo</button><button class="btn p" id="sfSave">${n?'Diiwaangali':'Kaydi'}</button></div></form>`);
-  $('#mbox').classList.add('wide')}
+  $('#mbox').classList.add('wide');shipHint()}
+/* Scholarship: full pays nothing, half pays something under the full fee (half of it is filled in, any smaller amount may be typed), none pays the full fee. */
+const SHIPS=[['Full','Deeq buuxda (Full)','Lacag lagama qaado'],['Half','Nus deeq (Half)','Waxaa laga qaadaa wax ka yar lacagta buuxda'],['No','Deeq ma leh (No)','Lacagta buuxda ayaa laga qaadaa']];
+const shipFee=(k,cls)=>{const f=num(cm(cls).fee);return k==='Full'?0:f?r2(k==='Half'?f/2:f):''};
+const shipBad=(k,fee,cls)=>{const f=num(cm(cls).fee);return k==='Full'?(fee?'Deeqda buuxda lacag lagama qaado':''):!(fee>0)?'Khidmadda bishii waa inay ka badato 0. Haddii aan lacag laga qaadayn, dooro "Deeq buuxda".':k==='Half'&&f&&fee>=f?`Nus deeqdu waa inay ka yaraato lacagta buuxda ee fasalka (${f2(f)}).`:''};
+const shipNow=()=>document.querySelector('input[name=s_ship]:checked')?.value||'';
+function shipHint(){const h=$('#s_feeh');if(!h)return;const k=shipNow(),f=num(cm($('#s_cls').value).fee);$('#s_fee').disabled=k==='Full';h.textContent=k==='Full'?'Lacag lagama qaado, qaansheegna looma sameeyo.':k==='Half'?(f?`Lacagta buuxda ee fasalku waa ${money(f)}. Waad beddeli kartaa, laakiin ha ka yaraato.`:'Geli lacagta laga qaadayo.'):k&&f?`Lacagta buuxda ee fasalku waa ${money(f)}.`:''}
+function shipSet(){const k=shipNow(),v=k&&shipFee(k,$('#s_cls').value);if(k)$('#s_fee').value=v;shipHint()}
 async function stuSubmit(){const isNew=MODAL.isNew,s=MODAL.stu,g=k=>($('#s_'+k)?.value||'').trim();const er=$('#ferr');
   const v={name:g('name'),sex:g('sex'),sphone:g('sphone'),sameph:$('#s_same').checked,edu:g('edu'),pid:g('pid'),markaz:g('markaz'),cls:g('cls'),levels:[...document.querySelectorAll('#sf input[name=lv]:checked')].map(x=>x.value),
-    dob_d:g('dd'),dob_m:g('mm'),dob_y:g('yy'),country:g('country'),region:g('region'),city:g('city'),shift:g('shift'),address:g('address'),fee:num(g('fee')),ship:g('ship'),joined:g('joined'),status:g('status')||'firfircoon',note:g('note')};
+    dob_d:g('dd'),dob_m:g('mm'),dob_y:g('yy'),country:g('country'),region:g('region'),city:g('city'),shift:g('shift'),address:g('address'),fee:num(g('fee')),ship:shipNow(),joined:g('joined'),status:g('status')||'firfircoon',note:g('note')};
   const miss=[['name','Magac'],['sex','Jinsi'],['cls','Fasal'],['region','Gobol'],['city','Magaalo'],['address','Cinwaan']].find(([k])=>!v[k]);if(miss){er.textContent='Buuxi: '+miss[1];return}
-  if(g('fee')===''){er.textContent='Buuxi: Khidmadda bishii';return}
+  if(!v.ship){er.textContent='Dooro deeqda waxbarasho: buuxda, nus ama ma leh';return}
+  if(v.ship==='Full')v.fee=0;const sb=shipBad(v.ship,v.fee,v.cls);if(sb){er.textContent=sb;return}
   const yy=num(v.dob_y),cy=new Date().getFullYear();if(v.dob_y&&(yy<cy-60||yy>cy)){er.textContent='Sanadka dhalashada sax ma aha';return}
   v.age=v.dob_y?cy-yy:'';v.dob=v.dob_y+(v.dob_m?'-'+v.dob_m+(v.dob_d?'-'+v.dob_d:''):'');
   const p=par(v.pid);v.parent=p?.name||'';v.phone=p?.phone||'';if(v.sameph)v.sphone=v.phone;
@@ -431,12 +439,15 @@ QV.all=()=>invList('Qaansheegyo');QV.unp=()=>invList('Qaansheegyada aan la bixin
 
 QV.svc=()=>V.adeegyada();QV.fee=()=>{S.dv='fasallada';return DV.fasallada()};QV.acc=()=>`<div class="card"><h2 style="margin-bottom:10px">Xisaabaadka lacagta</h2><p>${CFG.accounts.map(esc).join(' · ')}</p><p class="mute sm">Waxaad ka beddeli kartaa Dejinta.</p>${ME.role==='maamule'?'<button class="btn" data-go="dejinta">Dejinta →</button>':''}</div>`;
 QV.bacc=()=>V.bangiga();
-QV.rk=()=>{const c=S.rkCls||CFG.classes[0];const list=active().filter(s=>s.cls===c).sort(byName);const R=S.rk[c]=S.rk[c]||{};
-  const rows=list.map(s=>({s,b:stuDebt(s.id)}));const tot=Object.values(R).reduce((a,v)=>a+num(v),0);
-  return `<div class="hd"><h1>Ka qabo lacagta fasalka</h1></div><div class="card"><div class="row" style="margin-bottom:14px"><div class="f"><label for="rkCls">Fasalka</label>${sel('rkCls',c,null,CFG.classes)}</div><div class="f"><label for="rkDate">Taariikhda</label><input type="date" id="rkDate" data-bind="rkDate" value="${esc(S.rkDate)}"></div>
+/* A pupil leaves this page once nothing is owed, and a class once none of its pupils owe. */
+const rkOwe=()=>{const m=new Map();for(const s of active()){const b=stuDebt(s.id);if(b>0){if(!m.has(s.cls))m.set(s.cls,[]);m.get(s.cls).push({s,b})}}return m};
+const rkC=(m=rkOwe())=>S.rkCls||CFG.classes.find(c=>m.has(c))||CFG.classes[0];
+QV.rk=()=>{const m=rkOwe(),c=rkC(m),rows=(m.get(c)||[]).sort((a,b)=>byName(a.s,b.s));const R=S.rk[c]=S.rk[c]||{};for(const k in R)if(!rows.some(x=>x.s.id===k))delete R[k];
+  const tot=Object.values(R).reduce((a,v)=>a+num(v),0);
+  return `<div class="hd"><h1>Ka qabo lacagta fasalka</h1></div><div class="card"><div class="row" style="margin-bottom:14px"><div class="f"><label for="rkCls">Fasalka</label>${sel('rkCls',c,null,CFG.classes.filter(x=>m.has(x)||x===c).map(x=>[x,`\u2068${x}\u2069 (${(m.get(x)||[]).length} arday)`]))}</div><div class="f"><label for="rkDate">Taariikhda</label><input type="date" id="rkDate" data-bind="rkDate" value="${esc(S.rkDate)}"></div>
   <div class="f"><label for="rkAcct">Habka lacagta lagu bixiyay</label>${sel('rkAcct',S.rkAcct||CFG.accounts[0],null,CFG.accounts)}</div></div>
   <div class="row" style="margin-bottom:12px"><button class="btn" data-act="rkFill">Buuxi haraaga dhammaan</button><button class="btn" data-act="rkClear">Nadiifi</button><span class="sp" style="flex:1"></span><b>Wadarta: ${money(tot)}</b><button class="btn p" data-act="rkSave"${tot>0?'':' disabled'}>Kaydi lacag-bixinta</button></div>
-  ${rows.length?`<table class="stack"><thead><tr><th>Ardayga</th><th>Waalidka</th><th class="n">Haraaga</th><th>Lacagta la bixiyay</th></tr></thead><tbody>${rows.map(({s,b})=>`<tr><td><b>${esc(s.name)}</b> <span class="mute sm">${esc(s.no)}</span></td><td>${esc(s.parent)}<div class="mute sm">${esc(s.phone)}</div></td><td class="n" style="color:${b>0?'var(--bad)':'inherit'}">${money(b)}</td><td>${b>0?`<input class="sc" type="number" min="0" step="any" inputmode="decimal" id="rk_${esc(s.id)}" data-rk="${esc(s.id)}" value="${esc(R[s.id]??'')}" aria-label="Lacagta ${esc(s.name)}">`:'<span class="mute sm">Deyn ma leh</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Fasalkan arday kuma jiro.</div>'}</div>`};
+  ${rows.length?`<table class="stack"><thead><tr><th>Ardayga</th><th>Waalidka</th><th class="n">Haraaga</th><th>Lacagta la bixiyay</th></tr></thead><tbody>${rows.map(({s,b})=>`<tr><td><b>${esc(s.name)}</b> <span class="mute sm">${esc(s.no)}</span></td><td>${esc(s.parent)}<div class="mute sm">${esc(s.phone)}</div></td><td class="n" style="color:${b>0?'var(--bad)':'inherit'}">${money(b)}</td><td><input class="sc" type="number" min="0" step="any" inputmode="decimal" id="rk_${esc(s.id)}" data-rk="${esc(s.id)}" value="${esc(R[s.id]??'')}" aria-label="Lacagta ${esc(s.name)}"></td></tr>`).join('')}</tbody></table>`:`<div class="empty">${m.size?'Fasalkan arday lacagi ku taagan tahay kuma jiro. Kor ka dooro fasal kale.':'Fasallada arday lacagi ku taagan tahay kuma jiro.'}</div>`}</div>`};
 QV.rpu=()=>{const m=S.month;const inv=D.invoices.filter(i=>!m||i.month===m);
   const rows=CFG.classes.map(c=>{const k=inv.filter(i=>stu(i.sid)?.cls===c);const t=k.reduce((a,i)=>a+num(i.total),0),b=k.reduce((a,i)=>a+balOf(i),0);return {c,n:k.length,paid:k.filter(i=>balOf(i)<=0).length,part:k.filter(i=>balOf(i)>0&&balOf(i)<num(i.total)).length,unp:k.filter(i=>balOf(i)>0&&balOf(i)>=num(i.total)).length,t,b}});
   const T=rows.reduce((a,r)=>({n:a.n+r.n,paid:a.paid+r.paid,part:a.part+r.part,unp:a.unp+r.unp,t:a.t+r.t,b:a.b+r.b}),{n:0,paid:0,part:0,unp:0,t:0,b:0});
@@ -489,15 +500,15 @@ const RCC={rp:[['id','ID'],['name','Magaca'],['phone','Taleefan'],['cnt','Ardayd
 function rcvList(k){const P=k==='rp',q=(S.rcq||'').trim().toLowerCase(),kd=P?D.parents.map(p=>[p,kids(p.id)]):[];
   const all=P?kd.map(([p,c])=>({x:p.id,id:num(p.no)||0,name:p.name||'',phone:p.phone||'',cnt:c.filter(s=>s.status!=='ka baxay').length,names:c.map(s=>s.name).join(' '),debt:r2(c.reduce((a,s)=>a+stuDebt(s.id),0)),status:so(p.status||'Active'),on:(p.status||'Active')==='Active'}))
     :D.students.filter(s=>s.status!=='ka baxay'||stuDebt(s.id)>0).map(s=>({x:s.id,id:num(s.no)||0,name:s.name||'',cls:s.cls||'',par:s.parent||'',phone:s.phone||'',names:'',debt:r2(stuDebt(s.id)),status:statName(s.status),on:(s.status||'firfircoon')==='firfircoon'}));
-  const L=all.filter(x=>(!q||[x.id,x.name,x.phone,x.par||'',x.names].join(' ').toLowerCase().includes(q))&&(!S.rcf||(S.rcf==='1'?x.debt>0:x.debt<=0))&&(P||!S.cls||x.cls===S.cls));
+  const L0=all.filter(x=>(!q||[x.id,x.name,x.phone,x.par||'',x.names].join(' ').toLowerCase().includes(q))&&(P||!S.cls||x.cls===S.cls)),owe=L0.filter(x=>x.debt>0),clr=L0.length-owe.length,L=S.rcf==='all'?L0:S.rcf==='0'?L0.filter(x=>x.debt<=0):owe;
   const[o,dir]=(S.rco||{})[k]||['name',1];L.sort((a,b)=>(typeof a[o]==='number'?a[o]-b[o]:String(a[o]).localeCompare(String(b[o])))*dir);
   const hide=S.rch||{},C=RCC[k].filter(([c])=>!hide[c]),N=c=>c==='debt'||c==='cnt'||c==='id',lim=S.rcrows==='all'?L.length:+(S.rcrows||25);
   const T=P?'Ka qabo lacagta waalid':'Ka qabo lacagta ardayda';const rb=rep(P?'lacag-qabasho-waalidiinta':'lacag-qabasho-ardayda',C.map(x=>x[1]),L.map(x=>C.map(([c])=>c==='debt'?f2(x.debt):c==='id'?x.id||'':x[c])));REP.title=T;
   return `<div class="hd"><h1>${T}</h1></div><div class="card"><div class="tbar"><div class="tb"><select id="rcrows" data-bind="rcrows" class="sm1" aria-label="Safaf">${opts([['10','10 saf'],['25','25 saf'],['100','100 saf'],['all','Dhammaan']],S.rcrows||'25')}</select>${rb}<button class="btn s" data-act="repPrint">Daabac</button><button class="btn s" data-act="rcCol">Tiirarka</button>
-  <select id="rcf" data-bind="rcf" class="sm1" aria-label="Haraaga">${opts([['1','Deyn leh'],['0','Deyn la’aan']],S.rcf||'','Haraaga: dhammaan')}</select>${P?'':`<select id="cls" data-bind="cls" class="sm1" aria-label="Fasalka">${opts(CFG.classes,S.cls,'Fasalka: dhammaan')}</select>`}</div><div class="tb"><label for="rcq">Raadi</label><input id="rcq" data-bind="rcq" value="${esc(S.rcq||'')}" class="sm1" style="width:220px" placeholder="${P?'Magac, taleefan ama arday':'Magac, taleefan ama ID'}"></div></div>
+  <select id="rcf" data-bind="rcf" class="sm1" aria-label="Haraaga">${opts([['','Lacagi ku taagan tahay'],['0','Haraagu waa 0'],['all','Dhammaan']],S.rcf||'')}</select>${P?'':`<select id="cls" data-bind="cls" class="sm1" aria-label="Fasalka">${opts(CFG.classes,S.cls,'Fasalka: dhammaan')}</select>`}</div><div class="tb"><label for="rcq">Raadi</label><input id="rcq" data-bind="rcq" value="${esc(S.rcq||'')}" class="sm1" style="width:220px" placeholder="${P?'Magac, taleefan ama arday':'Magac, taleefan ama ID'}"></div></div>
   ${S.rcc?`<div class="chips" style="margin:-4px 0 12px">${RCC[k].filter(([c])=>c!=='name').map(([c,l])=>`<label class="ck sm"><input type="checkbox" class="cb" data-rch="${c}"${hide[c]?'':' checked'}> ${esc(l)}</label>`).join('')}</div>`:''}
   <p class="mute sm">${L.length} ${P?'waalid':'arday'} · haraaga ${money(L.reduce((a,x)=>a+x.debt,0))}</p>
-  ${L.length?`<table class="stack rcv"><thead><tr>${C.map(([c,l])=>`<th class="${N(c)?'n':''}"><button class="sortb" data-act="rcSort" data-id="${k}|${c}">${l}${o===c?(dir>0?' ▲':' ▼'):''}</button></th>`).join('')}<th>Bixi</th></tr></thead><tbody>${L.slice(0,lim).map(x=>`<tr>${C.map(([c,l])=>`<td data-l="${l}" class="${N(c)?'n':''}">${c==='name'?`<b><bdi>${esc(x.name)}</bdi></b>`:c==='debt'?`<b style="color:${x.debt>0?'var(--bad)':'inherit'}">${money(x.debt)}</b>`:c==='status'?`<span class="tag ${x.on?'ok':''}">${esc(x.status)}</span>`:c==='id'?esc(x.id||'—'):c==='phone'?`<span dir="ltr">${esc(x.phone||'—')}</span>`:`<bdi>${esc(x[c])}</bdi>`}</td>`).join('')}<td data-l=""><div class="acts"><button class="btn s ${x.debt>0?'p':''}" data-act="${P?'rcvPar':'rcvStu'}" data-id="${esc(x.x)}">Bixi</button></div></td></tr>`).join('')}</tbody></table>${L.length>lim?`<p class="mute sm" style="margin:10px 0 0">Waxaa muuqda ${lim} ka mid ah ${L.length}. Kor ka dooro inta saf ee aad rabto.</p>`:''}`:'<div class="empty">Cid lama helin.</div>'}</div>`}
+  ${L.length?`<table class="stack rcv"><thead><tr>${C.map(([c,l])=>`<th class="${N(c)?'n':''}"><button class="sortb" data-act="rcSort" data-id="${k}|${c}">${l}${o===c?(dir>0?' ▲':' ▼'):''}</button></th>`).join('')}<th>Bixi</th></tr></thead><tbody>${L.slice(0,lim).map(x=>`<tr>${C.map(([c,l])=>`<td data-l="${l}" class="${N(c)?'n':''}">${c==='name'?`<b><bdi>${esc(x.name)}</bdi></b>`:c==='debt'?`<b style="color:${x.debt>0?'var(--bad)':'inherit'}">${money(x.debt)}</b>`:c==='status'?`<span class="tag ${x.on?'ok':''}">${esc(x.status)}</span>`:c==='id'?esc(x.id||'—'):c==='phone'?`<span dir="ltr">${esc(x.phone||'—')}</span>`:`<bdi>${esc(x[c])}</bdi>`}</td>`).join('')}<td data-l=""><div class="acts"><button class="btn s ${x.debt>0?'p':''}" data-act="${P?'rcvPar':'rcvStu'}" data-id="${esc(x.x)}">Bixi</button></div></td></tr>`).join('')}</tbody></table>${L.length>lim?`<p class="mute sm" style="margin:10px 0 0">Waxaa muuqda ${lim} ka mid ah ${L.length}. Kor ka dooro inta saf ee aad rabto.</p>`:''}`:`<div class="empty">${S.rcf||q&&!clr?'Cid lama helin.':clr&&q?`${clr===1?`<b><bdi>${esc(L0[0].name)}</bdi></b>: haraagu waa ${money(0)}, lacagi kuma taagna.`:`${clr} ${P?'waalid':'arday'} ayaa la helay, laakiin lacagi kuma taagna.`} <button class="btn s" data-act="rcvAll">Tus</button>`:'Cid lacagi ku taagan tahay ma jirto.'}</div>`}</div>`}
 QV.rp=()=>rcvList('rp');QV.rs=()=>rcvList('rs');
 /* Prints the table shown, as it is filtered. */
 function repPaper(){if(!REP)return;$('#prt')?.remove();const e=document.createElement('div');e.id='prt';e.innerHTML=`${rcH()}<h2>${esc(REP.title||'')}</h2><p>${esc(today())} · ${REP.rows.length-1}</p><table><thead><tr>${REP.rows[0].map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${REP.rows.slice(1).map(r=>`<tr>${r.map(x=>`<td><bdi>${esc(x)}</bdi></td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -544,7 +555,7 @@ async function paySave(){if(PAYBUSY||!S.pay)return;const y=S.pay,bad=(m,q)=>{toa
   LASTACCT=y.acct;S.pay=null;$('#toast').style.display='none';S.qv=y.k==='p'?'rp':'rs';render();window.scrollTo(0,0);if(sub-dis<.005){toast('Dhimista waa la kaydiyay.');return}
   showRcptNo(no);if(win){win.opener=null;win.location.href=rcptWa(no)}}
 const rcptWa=no=>{const ps=D.payments.filter(p=>p.no===no),s=stu(ps[0]?.sid);return remHref(s&&par(s.pid)?.phone||s?.phone,MODAL?.copy||'')};
-const payList=v=>{const go=()=>{S.qv=v;S.rcq='';render();window.scrollTo(0,0)};if(location.hash.slice(1)==='qaansheeg')go();else{location.hash='qaansheeg';setTimeout(go,60)}};
+const payList=v=>{const go=()=>{S.qv=v;S.rcq='';S.rcf='';render();window.scrollTo(0,0)};if(location.hash.slice(1)==='qaansheeg')go();else{location.hash='qaansheeg';setTimeout(go,60)}};
 function rcvForm(kind,id){if(!id){payList(kind==='p'?'rp':'rs');return}openPay(kind,id)}
 function showRcptNo(no){const ps=D.payments.filter(p=>p.no===no);if(!ps.length)return;const p0=ps[0];const tot=ps.reduce((a,p)=>a+num(p.amt),0);const ss=[...new Set(ps.map(p=>p.sid))].map(stu).filter(Boolean);
   MODAL={copy:`${CFG.school}\nRasiid ${no} · ${p0.date}\n${ps.map(p=>{const i=D.invoices.find(x=>x.id===p.iid)||{};return `${stu(p.sid)?.name||''} · ${mName(i.month)}: ${CFG.cur}${num(p.amt).toFixed(2)}`}).join('\n')}\nWadarta: ${CFG.cur}${tot.toFixed(2)} (${p0.method})\nHaraaga: ${CFG.cur}${ss.reduce((a,s)=>a+stuDebt(s.id),0).toFixed(2)}\nWaad ku mahadsan tahay.`};
@@ -1901,13 +1912,14 @@ document.addEventListener('click',async e=>{
     <div class="mft">${f.ended?'':`<button class="btn d" data-act="folEnd" data-id="${esc(f.id)}">Dhammee lasocodka</button><button class="btn" data-act="folNote" data-id="${esc(f.id)}">+ Xusuus</button>`}${waBtn(stuMsg(s,'Waxaan rabnaa inaan kala hadalno xaaladda ardayga '+s.name+'.')).replace(' s"','"')}<button class="btn p" data-act="close">Xir</button></div>`)},
   stChg:()=>{const s=stu(id);form('Beddel xaaladda: '+s.name,[{k:'to',l:'Xaaladda cusub',t:'select',o:STAT,req:1},{k:'date',l:'Taariikhda',t:'date',v:today(),req:1},{k:'reason',l:'Sababta',t:'textarea',w:1}],{to:s.status||'firfircoon'},async v=>{const from=s.status||'firfircoon';if(v.to===from)throw 'Xaaladdu waa sideedii';
     await put('students',{...s,status:v.to,...(v.to==='ka baxay'?{left:v.date}:{})});await put('statusLog',{sid:s.id,from,to:v.to,date:v.date,reason:v.reason,by:ME.name,at:new Date().toISOString()});toast('Xaaladda waa la beddelay')},`<p class="w sm mute" style="margin:0">Hadda: ${esc(statName(s.status))}. “Laga joojiyay” iyo “Ka baxay” kama muuqdaan xaadiriska iyo qaansheegyada bilaha ah.</p>`)},
-  qGo:()=>{document.querySelectorAll('details.dd').forEach(d=>d.open=false);if(id==='fee'){location.hash='diiwaangalin';setTimeout(()=>{S.dv='fasallada';render()},0);return}if(id==='svc'){location.hash='adeegyada';setTimeout(()=>{S.sv='list';render()},60);return}if(id==='dnew'){S.qv='dlist';render();H0.depNew();return}S.qv=id;S.rcq='';if(id==='unp')S.ist='unpaid';else if(['all','bil'].includes(id))S.ist='';render();window.scrollTo(0,0)},
+  qGo:()=>{document.querySelectorAll('details.dd').forEach(d=>d.open=false);if(id==='fee'){location.hash='diiwaangalin';setTimeout(()=>{S.dv='fasallada';render()},0);return}if(id==='svc'){location.hash='adeegyada';setTimeout(()=>{S.sv='list';render()},60);return}if(id==='dnew'){S.qv='dlist';render();H0.depNew();return}S.qv=id;S.rcf='';S.rcq='';if(id==='unp')S.ist='unpaid';else if(['all','bil'].includes(id))S.ist='';render();window.scrollTo(0,0)},
   repPrint:()=>repPaper(),rcCol:()=>{S.rcc=!S.rcc;render()},rcSort:()=>{const[k,c]=id.split('|'),o=(S.rco||{})[k]||['name',1];S.rco={...S.rco,[k]:o[0]===c?[c,-o[1]]:[c,1]};render()},rcvInv:()=>{H0.invNew();const w=$('#f_sid');if(w){w.value=id;w.dispatchEvent(new Event('change',{bubbles:true}))}},
   paySave:()=>paySave(),payBack:()=>{const y=S.pay;S.qv=y?.back&&y.back!=='rcv'&&QV[y.back]?y.back:y?.k==='s'?'rs':'rp';S.pay=null;render();window.scrollTo(0,0)},
+  rcvAll:()=>{S.rcf='all';render()},
   rcvStu:()=>rcvForm('s',id),rcvPar:()=>rcvForm('p',id),
-  rkFill:()=>{const c=S.rkCls||CFG.classes[0];const R=S.rk[c]={};active().filter(s=>s.cls===c).forEach(s=>{const b=stuDebt(s.id);if(b>0)R[s.id]=b.toFixed(2)});render()},
-  rkClear:()=>{S.rk[S.rkCls||CFG.classes[0]]={};render()},
-  rkSave:async()=>{const c=S.rkCls||CFG.classes[0];const R=S.rk[c]||{};const ent=Object.entries(R).filter(([k,v])=>num(v)>0);
+  rkFill:()=>{const c=S.rkCls=rkC();const R=S.rk[c]={};active().filter(s=>s.cls===c).forEach(s=>{const b=stuDebt(s.id);if(b>0)R[s.id]=b.toFixed(2)});render()},
+  rkClear:()=>{S.rk[rkC()]={};render()},
+  rkSave:async()=>{const c=S.rkCls=rkC();const R=S.rk[c]||{};const ent=Object.entries(R).filter(([k,v])=>num(v)>0);
     for(const[k,v] of ent){if(num(v)>stuDebt(k)+0.001){toast('Lacagta '+(stu(k)?.name||'')+' waxay ka badan tahay haraaga',1);return}}
     let n=0;const meta={date:S.rkDate,method:metOf(S.rkAcct||CFG.accounts[0]),acct:S.rkAcct||CFG.accounts[0],note:'Fasalka '+c};try{for(const[k,v] of ent){await payMany(payAlloc([k]),num(v),meta);n++}}catch(e){}
     S.rk[c]={};toast(n+' arday lacagtooda waa la qabtay');render()},
@@ -1929,7 +1941,7 @@ document.addEventListener('click',async e=>{
     let c=0,np=0;const byPh=new Map(D.parents.filter(p=>waNum(p.phone)).map(p=>[waNum(p.phone),p]));const byName=new Map(D.parents.map(p=>[p.name,p]));
     try{for(const o of r.out){let p=null;if(o.parent||o.pphone){p=(o.pphone&&byPh.get(waNum(o.pphone)))||(!o.pphone&&byName.get(o.parent))||null;
         if(!p){p=await put('parents',{name:o.parent||'Waalidka '+o.name,phone:o.pphone,rel:'',status:'Active',address:o.address,no:nextPno()});np++;if(o.pphone)byPh.set(waNum(o.pphone),p);byName.set(p.name,p)}}
-      const m=cm(o.cls);await put('students',{no:o.no||nextNo('students','AH-'),name:o.name,cls:o.cls,sex:o.sex,sphone:o.sphone,pid:p?.id||'',parent:p?.name||'',phone:p?.phone||'',fee:o.fee!==''?num(o.fee):num(m.fee),shift:o.shift||m.shift||'',ship:o.ship,levels:o.levels,address:o.address,markaz:m.markaz||CFG.markaz[0]||'',country:'Somaliland',region:'TOGDHEER',city:'BURCO',status:'firfircoon',bus:''});c++}}catch(e){}
+      const m=cm(o.cls);await put('students',{no:o.no||nextNo('students','AH-'),name:o.name,cls:o.cls,sex:o.sex,sphone:o.sphone,pid:p?.id||'',parent:p?.name||'',phone:p?.phone||'',fee:o.ship==='Full'?0:o.fee!==''?num(o.fee):num(shipFee(o.ship,o.cls)),shift:o.shift||m.shift||'',ship:o.ship,levels:o.levels,address:o.address,markaz:m.markaz||CFG.markaz[0]||'',country:'Somaliland',region:'TOGDHEER',city:'BURCO',status:'firfircoon',bus:''});c++}}catch(e){}
     closeModal();toast(c+' arday iyo '+np+' waalid cusub ayaa la geliyay');render()},
   pColTog:()=>{S.pcol=!S.pcol;render()},pSort:()=>{S.psort=S.psort[0]===id?[id,-S.psort[1]]:[id,1];render()},
   pCopy:()=>copy(parTable().map(r=>r.join('\t')).join('\n')),pCsv:()=>saveCsv('waalidiinta.csv',parTable()),
@@ -2188,7 +2200,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.sc)lateRend
   if(t.dataset.md){const M={...(CFG.mdays||{})};if(t.value==='')delete M[t.dataset.md];else M[t.dataset.md]=Math.max(0,Math.min(31,num(t.value)));CFG.mdays=M;saveCfg().then(render);return}
 
   if(t.dataset.sat){const d=S.sad||today();(S.sa[d]=S.sa[d]||{});S.sa[d][t.dataset.sat]={...(S.sa[d][t.dataset.sat]||{}),tin:t.value};return}
-  if(t.dataset.rk){const c=S.rkCls||CFG.classes[0];(S.rk[c]=S.rk[c]||{})[t.dataset.rk]=t.value;lateRender()}
+  if(t.dataset.rk){const c=S.rkCls=rkC();(S.rk[c]=S.rk[c]||{})[t.dataset.rk]=t.value;lateRender()}
   if(t.dataset.sc2){S.shide[t.dataset.sc2]=!t.checked;render()}
   if(t.id==='simp_f'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{$('#simp_t').value=String(fr.result||'');H0.simpPrev()};fr.readAsText(t.files[0])}
   if(t.dataset.pyc||t.dataset.pya!=null){payTick(t);return}
@@ -2196,7 +2208,9 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.sc)lateRend
   if(t.dataset.pc){S.phide[t.dataset.pc]=!t.checked;render()}
   if(t.id==='imp_f'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{$('#imp_t').value=String(fr.result||'');H0.impPrev()};fr.readAsText(t.files[0])}
   if(t.dataset.cc){S.chide[t.dataset.cc]=!t.checked;render()}
-  if(t.id==='s_cls'){const f=$('#s_fee');const m=cm(t.value);if(f&&f.value===''&&num(m.fee))f.value=num(m.fee);const sh=$('#s_shift'),mk=$('#s_markaz');if(sh&&!sh.value&&m.shift)sh.value=m.shift;if(mk&&!mk.value&&m.markaz)mk.value=m.markaz}
+  if(t.name==='s_ship'){MODAL.feeT=false;$('#ferr').textContent='';shipSet()}
+  if(t.id==='s_fee')MODAL.feeT=true;
+  if(t.id==='s_cls'){const m=cm(t.value);if(MODAL.isNew&&!MODAL.feeT||$('#s_fee').value==='')shipSet();shipHint();const sh=$('#s_shift'),mk=$('#s_markaz');if(sh&&!sh.value&&m.shift)sh.value=m.shift;if(mk&&!mk.value&&m.markaz)mk.value=m.markaz}
   if(t.id==='s_same'){const p=par($('#s_pid').value);$('#s_sphone').disabled=t.checked;if(t.checked)$('#s_sphone').value=p?.phone||''}});
 const debRender=debounce(lateRender,150);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal.on'))closeModal()});
