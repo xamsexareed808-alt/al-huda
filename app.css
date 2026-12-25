@@ -2,7 +2,7 @@
    IDEA: a school ledger + register book — tabs of an office binder opened from an app shelf.
    PICTURE: the working app itself; dashboard: today first, then the shelf of modules, tables are the register.
    COLOUR and TYPE: navy #13315c leads, gold #d9a62e for the main button, green #1e7a46 second, cream #fbf7ee ground, white cards; the green logo always sits on white; Figtree.
-   LAYOUT: sticky white top bar with the emblem, content max 1240px, cards and tables, stacks under 600px. */
+   LAYOUT: sticky white top bar with the emblem, content max 1680px, cards and tables, stacks under 600px. */
 :root{color-scheme:light dark;
 --bg:light-dark(#fbf7ee,#0b1526);--card:light-dark(#fff,#14233b);--ink:light-dark(#14213a,#eef1f7);--mute:light-dark(#585f72,#a7b3c8);
 --line:light-dark(#e8dfca,#2a3c5a);--brand:light-dark(#13315c,#17335d);--brand2:light-dark(#1f4f87,#8fb8e6);--on2:light-dark(#fff,#0b1526);--gold:#d9a62e;--navy:#13315c;--acc:#d9a62e;
@@ -21,11 +21,11 @@ a.btn{text-decoration:none;color:inherit}.btn.s{min-height:36px;padding:0 10px;f
 input,select,textarea{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;width:100%}
 textarea{min-height:100px}
 label{font-size:14px;font-weight:600;color:var(--mute);display:block;margin-bottom:4px}
-.top{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px)}
+.top{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;display:flex;align-items:center;gap:12px;padding:10px max(clamp(14px,2.4vw,40px),calc((100% - 1680px)/2 + 40px))}
 .top .nm{font-weight:800;font-size:18px;line-height:1.1}.top small{display:block;opacity:.75;font-weight:400;font-size:13px}
 .top .sp{flex:1}.top button{background:rgba(255,255,255,.12);border:0;color:#fff;min-height:40px;border-radius:10px;padding:0 12px;cursor:pointer;font-weight:600}
 .logo{width:40px;height:40px;flex:none}
-main{max-width:1240px;margin:0 auto;padding:24px max(4vw,14px) 60px}
+main{max-width:1680px;margin:0 auto;padding:24px clamp(14px,2.4vw,40px) 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .row>.f{flex:1 1 180px}
@@ -483,3 +483,6 @@ main.tch .savebar{bottom:calc(84px + env(safe-area-inset-bottom))}:is([data-role
 /* Scholarship: three choices, one of them. */
 .lbl{display:block;font-weight:600;margin-bottom:6px}.shp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.shp label{display:flex;gap:12px;align-items:flex-start;margin:0;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;font-weight:400}.shp input{flex:none;width:22px;height:22px;min-height:0;margin:1px 0 0;padding:0;accent-color:#1e7a46}.shp b{display:block;font-size:16.5px;color:var(--ink)}.shp small{display:block;margin-top:2px;font-size:14px;color:var(--mute)}.shp label:has(:checked){border-color:#1e7a46;background:color-mix(in srgb,#1e7a46 10%,var(--card))}.shp label:has(:focus-visible){outline:3px solid #2a5d96;outline-offset:2px}#s_feeh{display:block;margin-top:5px;font-size:14px}
 @media(max-width:640px){.shp{grid-template-columns:1fr}}
+/* Eight money cards, four in a row; the colours say what each one is. */
+.qk{--c:4!important;margin-bottom:22px}.qk>.kpi.k-teal{background:#0f6a6b;color:#fff}.qk>.kpi.k-brown{background:#7a5a0b;color:#fff}.qk>.kpi.k-warn .ki{background:rgba(16,41,77,.13)}.qk>.kpi:not(.k-warn) .ki{background:rgba(255,255,255,.18)}
+@media(max-width:1000px){.qk{--c:2!important}}@media(max-width:600px){.qk>:last-child{grid-column:auto!important}}
