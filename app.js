@@ -1715,7 +1715,9 @@ function lists(M){if(!M||M.matches('.por'))return;
     if(c&&c.matches('.card:not(.hubc)')&&!c.firstElementChild?.matches('h2'))listCard(h,c);
     const add=[...h.querySelectorAll(':scope>.btn.p')].find(b=>/^\s*\+/.test(b.textContent)),e=add&&c?.matches('.card')&&c.querySelector(':scope>.empty');
     if(e){const b=add.cloneNode(true);b.removeAttribute('id');e.append(b)}}
-  btnIc(M.querySelectorAll('.hd>.btn,.hd>.tb>.btn,.lt .btn,.fb .btn,.empty .btn,.card>.row>.btn,.pcard>.btn'));
+  btnIc(M.querySelectorAll('.hd>.btn,.hd>.tb>.btn,.lt .btn,.fb .btn,.flts>.btn,.empty .btn,.card>.row>.btn,.pcard>.btn'));
+  /* A balance still owed fills its cell. */
+  for(const T of M.querySelectorAll('table')){const h=T.tHead?.rows;if(h?.length!==1)continue;[...h[0].cells].forEach((x,i)=>{if(/^(hara|deyn)/i.test(x.textContent.trim()))for(const w of T.tBodies[0]?.rows||[]){const t=w.cells[i];if(t&&w.cells.length===h[0].cells.length&&/[1-9]/.test(t.textContent)&&!/^[-−]/.test(t.textContent.trim()))t.classList.add('owe')}})}
   for(const b of M.querySelectorAll('td .btn.s')){const t=b.textContent.trim();if(/^(Eeg|Fur)\b/.test(t))b.classList.add('ve');else if(/^(Beddel|Isticmaal|Bixi|Soo geli)\b/.test(t))b.classList.add('vb')}}
 function btnIc(L){for(const b of L){const n=b.firstChild;if(!n||n.nodeType!==3||b.querySelector('svg'))continue;const t=n.nodeValue.trim();if(/^[←✕]/.test(t))continue;
     let k;if(/^[+⤒]/.test(t)){k=t[0]==='+'?'plus':'up';n.nodeValue=t.slice(1).trim()+(b.childNodes.length>1?' ':'')}else k=pick(BRULE,t,'')||pick(PRULE,t,'');
@@ -1737,10 +1739,13 @@ function listCard(h,c){const list=':scope>:is(table,.scroll,.empty,.rpt,.dl,.cer
   for(const t of h.querySelectorAll(':scope>.tb'))if(end){tools(t);t.remove()}
   for(const f of h.querySelectorAll(':scope>.f'))if(end)field(f);
   for(const p of c.querySelectorAll(':scope>:is(p.mute,b)'))if(before(p)&&total(p))p.remove();
-  if(S.children.length||T.children.length){const L=mk('div','lt');if(S.children.length)L.append(S);if(T.children.length)L.append(T);if(F.children.length===1&&F.firstChild.matches('.f')){F.classList.add('one');F.append(L)}else put(L)}
-  if(F.children.length)put(F);
-  for(const l of F.querySelectorAll('.f>label')){const k=pick(LRULE,l.textContent,'list');l.insertAdjacentHTML('afterbegin',`<i>${pic(k)}</i>`)}
-  for(const i of F.querySelectorAll('input:not([type]):not([placeholder])'))i.placeholder='Ku qor halkan…'}
+  /* As in the school's old system: a plain heading with its totals and filters beside it, one line of tools with the search box at its end, then straight to the table. */
+  c.classList.add('lcard');if(S.children.length){const t=h.querySelector('h1');if(t)t.append(S);else c.prepend(S)}
+  for(const l of F.querySelectorAll('.f>label')){const o=l.parentElement.querySelector('select')?.options[0],n=l.textContent.trim()+': ';if(o?.text.toLowerCase().startsWith(n.toLowerCase()))o.text=o.text[n.length].toUpperCase()+o.text.slice(n.length+1)}
+  const sr=[...F.children].find(f=>f.matches('.f')&&/^raadi/i.test(f.textContent.trim())&&f.querySelector('input'));
+  if(sr||T.children.length){const L=mk('div','lt');if(T.children.length)L.append(T);if(sr){sr.classList.add('srch');L.append(sr)}put(L)}
+  if(F.children.length){F.className='flts';if([...F.children].every(e=>e.matches('.f'))&&F.children.length<3){const b=h.querySelector(':scope>h1~.btn');if(b)b.before(F);else h.append(F)}else{F.classList.add('more');if(tab)put(F);else c.before(F)}}
+  for(const i of c.parentElement.querySelectorAll(':is(.flts,.lt) input:not([type]):not([placeholder])'))i.placeholder='Ku qor halkan…'}
 /* Number cards, menus, page headings, lists and windows: adds icons and says how many cards a row holds. Words, order and targets stay as the views wrote them. */
 const KRULE=[[/^bartilmaameedka bisha/,'star'],[/^bixiyay dhammaan/,'ok'],[/^aan bixin/,'alert'],[/^dhimis$/,'tag'],[/khalad|digniin|dhacay|lama gelin|aan natiijo/,'alert'],[/^deyn|haray|hara|hadha|unpaid|la.aan|lahayn/,'debt'],[/shaqaal|waalid|user/,'user'],[/carruur|arday/,'stu'],[/gudb|kaalin|celcelis|saafi/,'star'],[/fasalka|fasallada/,'grid'],[/qur/,'book'],[/maqan|maqna|habsan|fasax|xaadir|joog|maalm|maanta/,'att'],[/toddobaad|isbeddel|%/,'chart'],[/kharash|bixi/,'swap'],[/bank|kaash|cash/,'bank'],[/biil|qaansheeg|rasii|horey/,'bill'],[/lacag|wadar|mushahar|horumarin|fee|dakhli|ururiyay|la qabtay|la helay|zaad|edahab|deposit/,'cash'],[/dhibc|eber|imtixaan/,'exam'],[/20\d\d/,'att']];
 const HRULE=[[/^aan gudbiyay/,'up'],[/^bangiga/,'bank'],[/macluumaad|ma hubtaa|configur|dejinta/,'gear'],[/hadhaa/,'debt']];
